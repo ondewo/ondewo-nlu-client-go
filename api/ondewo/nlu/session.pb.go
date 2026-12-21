@@ -1344,6 +1344,64 @@ func (AudioFileResourceType) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{20}
 }
 
+// Outcome of one run of an LLM agent team (AI Team), reported by <code>LlmAgentTeamRun</code>.
+type LlmAgentTeamRunStatus int32
+
+const (
+	// Not set.
+	LlmAgentTeamRunStatus_LLM_AGENT_TEAM_RUN_STATUS_UNSPECIFIED LlmAgentTeamRunStatus = 0
+	// The team answered the turn.
+	LlmAgentTeamRunStatus_LLM_AGENT_TEAM_RUN_STATUS_COMPLETED LlmAgentTeamRunStatus = 1
+	// A node of the team raised an error and the team handed on no answer, or the turn raised an error after the team
+	// started. A run of such a turn has no session step.
+	LlmAgentTeamRunStatus_LLM_AGENT_TEAM_RUN_STATUS_FAILED LlmAgentTeamRunStatus = 2
+	// The turn was cancelled or interrupted before the caller heard all of its answer.
+	LlmAgentTeamRunStatus_LLM_AGENT_TEAM_RUN_STATUS_STOPPED LlmAgentTeamRunStatus = 3
+)
+
+// Enum value maps for LlmAgentTeamRunStatus.
+var (
+	LlmAgentTeamRunStatus_name = map[int32]string{
+		0: "LLM_AGENT_TEAM_RUN_STATUS_UNSPECIFIED",
+		1: "LLM_AGENT_TEAM_RUN_STATUS_COMPLETED",
+		2: "LLM_AGENT_TEAM_RUN_STATUS_FAILED",
+		3: "LLM_AGENT_TEAM_RUN_STATUS_STOPPED",
+	}
+	LlmAgentTeamRunStatus_value = map[string]int32{
+		"LLM_AGENT_TEAM_RUN_STATUS_UNSPECIFIED": 0,
+		"LLM_AGENT_TEAM_RUN_STATUS_COMPLETED":   1,
+		"LLM_AGENT_TEAM_RUN_STATUS_FAILED":      2,
+		"LLM_AGENT_TEAM_RUN_STATUS_STOPPED":     3,
+	}
+)
+
+func (x LlmAgentTeamRunStatus) Enum() *LlmAgentTeamRunStatus {
+	p := new(LlmAgentTeamRunStatus)
+	*p = x
+	return p
+}
+
+func (x LlmAgentTeamRunStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LlmAgentTeamRunStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_ondewo_nlu_session_proto_enumTypes[21].Descriptor()
+}
+
+func (LlmAgentTeamRunStatus) Type() protoreflect.EnumType {
+	return &file_ondewo_nlu_session_proto_enumTypes[21]
+}
+
+func (x LlmAgentTeamRunStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LlmAgentTeamRunStatus.Descriptor instead.
+func (LlmAgentTeamRunStatus) EnumDescriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{21}
+}
+
 // Type of the response message.
 type StreamingRecognitionResult_MessageType int32
 
@@ -1387,11 +1445,11 @@ func (x StreamingRecognitionResult_MessageType) String() string {
 }
 
 func (StreamingRecognitionResult_MessageType) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[21].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[22].Descriptor()
 }
 
 func (StreamingRecognitionResult_MessageType) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[21]
+	return &file_ondewo_nlu_session_proto_enumTypes[22]
 }
 
 func (x StreamingRecognitionResult_MessageType) Number() protoreflect.EnumNumber {
@@ -1440,11 +1498,11 @@ func (x Session_View) String() string {
 }
 
 func (Session_View) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[22].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[23].Descriptor()
 }
 
 func (Session_View) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[22]
+	return &file_ondewo_nlu_session_proto_enumTypes[23]
 }
 
 func (x Session_View) Number() protoreflect.EnumNumber {
@@ -1493,11 +1551,11 @@ func (x SessionReview_View) String() string {
 }
 
 func (SessionReview_View) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[23].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[24].Descriptor()
 }
 
 func (SessionReview_View) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[23]
+	return &file_ondewo_nlu_session_proto_enumTypes[24]
 }
 
 func (x SessionReview_View) Number() protoreflect.EnumNumber {
@@ -4551,9 +4609,13 @@ type LlmTelemetryReport struct {
 	// Per-base-URL usage rollup. Populated for *_LLM_TOTAL_STATISTICS. Unlike
 	// <code>LlmModelUsage.base_url</code>, which carries one base URL per model, this lists every
 	// distinct base URL in scope.
-	BaseUrlsUsed  []*LlmBaseUrlUsage `protobuf:"bytes,21,rep,name=base_urls_used,json=baseUrlsUsed,proto3" json:"base_urls_used,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BaseUrlsUsed []*LlmBaseUrlUsage `protobuf:"bytes,21,rep,name=base_urls_used,json=baseUrlsUsed,proto3" json:"base_urls_used,omitempty"`
+	// The AI Team node events of the turn, as the streaming DetectIntent reported them live (<code>LlmAgentNodeEvent</code>):
+	// a started and a completed or failed event per node run, nested nodes included. Kept with the turn's report so a
+	// client can replay the turn on the AI Team graph after the stream has ended. Empty for a turn no AI Team answered.
+	LlmAgentNodeEvents []*LlmAgentNodeEvent `protobuf:"bytes,22,rep,name=llm_agent_node_events,json=llmAgentNodeEvents,proto3" json:"llm_agent_node_events,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LlmTelemetryReport) Reset() {
@@ -4729,6 +4791,13 @@ func (x *LlmTelemetryReport) GetSafetyStats() *LlmSafetyStats {
 func (x *LlmTelemetryReport) GetBaseUrlsUsed() []*LlmBaseUrlUsage {
 	if x != nil {
 		return x.BaseUrlsUsed
+	}
+	return nil
+}
+
+func (x *LlmTelemetryReport) GetLlmAgentNodeEvents() []*LlmAgentNodeEvent {
+	if x != nil {
+		return x.LlmAgentNodeEvents
 	}
 	return nil
 }
@@ -15152,6 +15221,529 @@ func (x *GetAudioFileOfSessionRequest) GetFieldMask() *fieldmaskpb.FieldMask {
 	return nil
 }
 
+// One run of an LLM agent team (AI Team): one turn of a session that the team answered. Written by the server when the turn's session step is stored, or on its own for a turn that raised an error before its step was stored, and deleted with its step or its session; read-only for clients. The events of the run are read from the session step itself (<code>GetSession</code>), so a run is the index entry that finds them.
+type LlmAgentTeamRun struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the run.
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent/sessions/&lt;session_uuid&gt;/llmagentteamruns/&lt;run_uuid&gt;</code></pre>
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The session the run belongs to.
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent/sessions/&lt;session_uuid&gt;</code></pre>
+	LlmAgentTeamRunSessionId string `protobuf:"bytes,2,opt,name=llm_agent_team_run_session_id,json=llmAgentTeamRunSessionId,proto3" json:"llm_agent_team_run_session_id,omitempty"`
+	// The session step of the turn the team answered; a replay of the run starts there. Empty for a run of a turn that
+	// raised an error before its step was stored (<code>LLM_AGENT_TEAM_RUN_STATUS_FAILED</code>).
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent/sessions/&lt;session_uuid&gt;/sessionsteps/&lt;session_step_uuid&gt;</code></pre>
+	LlmAgentTeamRunSessionStepId string `protobuf:"bytes,3,opt,name=llm_agent_team_run_session_step_id,json=llmAgentTeamRunSessionStepId,proto3" json:"llm_agent_team_run_session_step_id,omitempty"`
+	// Resource name of the <code>CcaiService</code> of the team that ran.
+	LlmAgentTeamRunCcaiServiceName string `protobuf:"bytes,4,opt,name=llm_agent_team_run_ccai_service_name,json=llmAgentTeamRunCcaiServiceName,proto3" json:"llm_agent_team_run_ccai_service_name,omitempty"`
+	// Display name of that <code>CcaiService</code> when the run was stored. A label only, never an identifier.
+	LlmAgentTeamRunCcaiServiceDisplayName string `protobuf:"bytes,5,opt,name=llm_agent_team_run_ccai_service_display_name,json=llmAgentTeamRunCcaiServiceDisplayName,proto3" json:"llm_agent_team_run_ccai_service_display_name,omitempty"`
+	// Language code of the turn, e.g. <code>en</code>.
+	LlmAgentTeamRunLanguageCode string `protobuf:"bytes,6,opt,name=llm_agent_team_run_language_code,json=llmAgentTeamRunLanguageCode,proto3" json:"llm_agent_team_run_language_code,omitempty"`
+	// When the team started on the turn.
+	LlmAgentTeamRunStartTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=llm_agent_team_run_start_time,json=llmAgentTeamRunStartTime,proto3" json:"llm_agent_team_run_start_time,omitempty"`
+	// How long the team ran on the turn, in seconds.
+	LlmAgentTeamRunDurationInS float32 `protobuf:"fixed32,8,opt,name=llm_agent_team_run_duration_in_s,json=llmAgentTeamRunDurationInS,proto3" json:"llm_agent_team_run_duration_in_s,omitempty"`
+	// Outcome of the run.
+	LlmAgentTeamRunStatus LlmAgentTeamRunStatus `protobuf:"varint,9,opt,name=llm_agent_team_run_status,json=llmAgentTeamRunStatus,proto3,enum=ondewo.nlu.LlmAgentTeamRunStatus" json:"llm_agent_team_run_status,omitempty"`
+	// Number of node runs of the team in the turn, nested nodes included.
+	LlmAgentTeamRunNodeRunCount int32 `protobuf:"varint,10,opt,name=llm_agent_team_run_node_run_count,json=llmAgentTeamRunNodeRunCount,proto3" json:"llm_agent_team_run_node_run_count,omitempty"`
+	// The text of the turn as the session step stores it, with secrets redacted and cut to a preview length.
+	LlmAgentTeamRunUserQueryText string `protobuf:"bytes,11,opt,name=llm_agent_team_run_user_query_text,json=llmAgentTeamRunUserQueryText,proto3" json:"llm_agent_team_run_user_query_text,omitempty"`
+	// SHA-256 (lower-case hex) of the canonical JSON of the team configuration the run was executed with. Two runs
+	// with the same hash ran the same configuration; <code>GetLlmAgentTeamConfigSnapshot</code> returns it. Empty
+	// when the configuration could not be hashed.
+	LlmAgentTeamRunConfigHash string `protobuf:"bytes,12,opt,name=llm_agent_team_run_config_hash,json=llmAgentTeamRunConfigHash,proto3" json:"llm_agent_team_run_config_hash,omitempty"`
+	// When the run was stored.
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// The user whose turn the team answered.
+	CreatedBy     string `protobuf:"bytes,14,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LlmAgentTeamRun) Reset() {
+	*x = LlmAgentTeamRun{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LlmAgentTeamRun) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LlmAgentTeamRun) ProtoMessage() {}
+
+func (x *LlmAgentTeamRun) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LlmAgentTeamRun.ProtoReflect.Descriptor instead.
+func (*LlmAgentTeamRun) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *LlmAgentTeamRun) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunSessionId() string {
+	if x != nil {
+		return x.LlmAgentTeamRunSessionId
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunSessionStepId() string {
+	if x != nil {
+		return x.LlmAgentTeamRunSessionStepId
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunCcaiServiceName() string {
+	if x != nil {
+		return x.LlmAgentTeamRunCcaiServiceName
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunCcaiServiceDisplayName() string {
+	if x != nil {
+		return x.LlmAgentTeamRunCcaiServiceDisplayName
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunLanguageCode() string {
+	if x != nil {
+		return x.LlmAgentTeamRunLanguageCode
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunStartTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LlmAgentTeamRunStartTime
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunDurationInS() float32 {
+	if x != nil {
+		return x.LlmAgentTeamRunDurationInS
+	}
+	return 0
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunStatus() LlmAgentTeamRunStatus {
+	if x != nil {
+		return x.LlmAgentTeamRunStatus
+	}
+	return LlmAgentTeamRunStatus_LLM_AGENT_TEAM_RUN_STATUS_UNSPECIFIED
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunNodeRunCount() int32 {
+	if x != nil {
+		return x.LlmAgentTeamRunNodeRunCount
+	}
+	return 0
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunUserQueryText() string {
+	if x != nil {
+		return x.LlmAgentTeamRunUserQueryText
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetLlmAgentTeamRunConfigHash() string {
+	if x != nil {
+		return x.LlmAgentTeamRunConfigHash
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamRun) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRun) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+// Narrows <code>ListLlmAgentTeamRunsRequest</code> to runs of interest. Every field is optional; an empty field does not narrow the list.
+type LlmAgentTeamRunFilter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Only runs of these <code>CcaiService</code> resource names.
+	CcaiServiceNames []string `protobuf:"bytes,1,rep,name=ccai_service_names,json=ccaiServiceNames,proto3" json:"ccai_service_names,omitempty"`
+	// Only runs of these sessions, at most 100.
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent/sessions/&lt;session_uuid&gt;</code></pre>
+	SessionIds []string `protobuf:"bytes,2,rep,name=session_ids,json=sessionIds,proto3" json:"session_ids,omitempty"`
+	// Only runs with one of these outcomes.
+	Statuses []LlmAgentTeamRunStatus `protobuf:"varint,3,rep,packed,name=statuses,proto3,enum=ondewo.nlu.LlmAgentTeamRunStatus" json:"statuses,omitempty"`
+	// Only runs started at or after this time.
+	Earliest *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=earliest,proto3" json:"earliest,omitempty"`
+	// Only runs started at or before this time.
+	Latest *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=latest,proto3" json:"latest,omitempty"`
+	// Only runs in one of these language codes.
+	LanguageCodes []string `protobuf:"bytes,6,rep,name=language_codes,json=languageCodes,proto3" json:"language_codes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LlmAgentTeamRunFilter) Reset() {
+	*x = LlmAgentTeamRunFilter{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LlmAgentTeamRunFilter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LlmAgentTeamRunFilter) ProtoMessage() {}
+
+func (x *LlmAgentTeamRunFilter) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LlmAgentTeamRunFilter.ProtoReflect.Descriptor instead.
+func (*LlmAgentTeamRunFilter) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *LlmAgentTeamRunFilter) GetCcaiServiceNames() []string {
+	if x != nil {
+		return x.CcaiServiceNames
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRunFilter) GetSessionIds() []string {
+	if x != nil {
+		return x.SessionIds
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRunFilter) GetStatuses() []LlmAgentTeamRunStatus {
+	if x != nil {
+		return x.Statuses
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRunFilter) GetEarliest() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Earliest
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRunFilter) GetLatest() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Latest
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamRunFilter) GetLanguageCodes() []string {
+	if x != nil {
+		return x.LanguageCodes
+	}
+	return nil
+}
+
+// Request to list the runs of the LLM agent teams of an agent.
+type ListLlmAgentTeamRunsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The agent whose runs are listed.
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent</code></pre>
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Narrows the list.
+	LlmAgentTeamRunFilter *LlmAgentTeamRunFilter `protobuf:"bytes,2,opt,name=llm_agent_team_run_filter,json=llmAgentTeamRunFilter,proto3" json:"llm_agent_team_run_filter,omitempty"`
+	// Optional. The <code>next_page_token</code> of the previous response; empty for the first page.
+	// Format: <pre><code>current_index-&lt;index of the first run&gt;--page_size-&lt;runs per page&gt;</code></pre>
+	// e.g. <code>current_index-0--page_size-20</code> is the first page of 20 runs and
+	// <code>current_index-20--page_size-20</code> the second. The server caps the page size at 100.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. The mask to control which fields of each run get returned.
+	FieldMask     *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=field_mask,json=fieldMask,proto3" json:"field_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLlmAgentTeamRunsRequest) Reset() {
+	*x = ListLlmAgentTeamRunsRequest{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLlmAgentTeamRunsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLlmAgentTeamRunsRequest) ProtoMessage() {}
+
+func (x *ListLlmAgentTeamRunsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLlmAgentTeamRunsRequest.ProtoReflect.Descriptor instead.
+func (*ListLlmAgentTeamRunsRequest) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{149}
+}
+
+func (x *ListLlmAgentTeamRunsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListLlmAgentTeamRunsRequest) GetLlmAgentTeamRunFilter() *LlmAgentTeamRunFilter {
+	if x != nil {
+		return x.LlmAgentTeamRunFilter
+	}
+	return nil
+}
+
+func (x *ListLlmAgentTeamRunsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLlmAgentTeamRunsRequest) GetFieldMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.FieldMask
+	}
+	return nil
+}
+
+// A page of runs of LLM agent teams, newest first.
+type ListLlmAgentTeamRunsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The runs of this page.
+	LlmAgentTeamRuns []*LlmAgentTeamRun `protobuf:"bytes,1,rep,name=llm_agent_team_runs,json=llmAgentTeamRuns,proto3" json:"llm_agent_team_runs,omitempty"`
+	// The page token for the next page; empty when there are no more pages. No total is returned: counting
+	// every matching run on every page would cost a second query per page.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLlmAgentTeamRunsResponse) Reset() {
+	*x = ListLlmAgentTeamRunsResponse{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[150]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLlmAgentTeamRunsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLlmAgentTeamRunsResponse) ProtoMessage() {}
+
+func (x *ListLlmAgentTeamRunsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[150]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLlmAgentTeamRunsResponse.ProtoReflect.Descriptor instead.
+func (*ListLlmAgentTeamRunsResponse) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{150}
+}
+
+func (x *ListLlmAgentTeamRunsResponse) GetLlmAgentTeamRuns() []*LlmAgentTeamRun {
+	if x != nil {
+		return x.LlmAgentTeamRuns
+	}
+	return nil
+}
+
+func (x *ListLlmAgentTeamRunsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get the LLM agent team configuration a run was executed with.
+type GetLlmAgentTeamConfigSnapshotRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The agent the run belongs to.
+	// Format: <pre><code>projects/&lt;project_uuid&gt;/agent</code></pre>
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. The <code>llm_agent_team_run_config_hash</code> of the run.
+	ConfigHash    string `protobuf:"bytes,2,opt,name=config_hash,json=configHash,proto3" json:"config_hash,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLlmAgentTeamConfigSnapshotRequest) Reset() {
+	*x = GetLlmAgentTeamConfigSnapshotRequest{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[151]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLlmAgentTeamConfigSnapshotRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLlmAgentTeamConfigSnapshotRequest) ProtoMessage() {}
+
+func (x *GetLlmAgentTeamConfigSnapshotRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[151]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLlmAgentTeamConfigSnapshotRequest.ProtoReflect.Descriptor instead.
+func (*GetLlmAgentTeamConfigSnapshotRequest) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{151}
+}
+
+func (x *GetLlmAgentTeamConfigSnapshotRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *GetLlmAgentTeamConfigSnapshotRequest) GetConfigHash() string {
+	if x != nil {
+		return x.ConfigHash
+	}
+	return ""
+}
+
+// An LLM agent team configuration as it was when a run was executed with it. Stored once per distinct configuration of a project, the first time a team was built from it.
+type LlmAgentTeamConfigSnapshot struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SHA-256 (lower-case hex) of the canonical JSON of <code>llm_agent_team_config_snapshot_ccai_service_config</code>.
+	LlmAgentTeamConfigSnapshotConfigHash string `protobuf:"bytes,1,opt,name=llm_agent_team_config_snapshot_config_hash,json=llmAgentTeamConfigSnapshotConfigHash,proto3" json:"llm_agent_team_config_snapshot_config_hash,omitempty"`
+	// Resource name of the <code>CcaiService</code> the configuration was first built for.
+	LlmAgentTeamConfigSnapshotCcaiServiceName string `protobuf:"bytes,2,opt,name=llm_agent_team_config_snapshot_ccai_service_name,json=llmAgentTeamConfigSnapshotCcaiServiceName,proto3" json:"llm_agent_team_config_snapshot_ccai_service_name,omitempty"`
+	// The configuration, in the shape of <code>CcaiService.ccai_service_config</code>.
+	LlmAgentTeamConfigSnapshotCcaiServiceConfig *structpb.Struct `protobuf:"bytes,3,opt,name=llm_agent_team_config_snapshot_ccai_service_config,json=llmAgentTeamConfigSnapshotCcaiServiceConfig,proto3" json:"llm_agent_team_config_snapshot_ccai_service_config,omitempty"`
+	// When the snapshot was stored.
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LlmAgentTeamConfigSnapshot) Reset() {
+	*x = LlmAgentTeamConfigSnapshot{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[152]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LlmAgentTeamConfigSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LlmAgentTeamConfigSnapshot) ProtoMessage() {}
+
+func (x *LlmAgentTeamConfigSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[152]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LlmAgentTeamConfigSnapshot.ProtoReflect.Descriptor instead.
+func (*LlmAgentTeamConfigSnapshot) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{152}
+}
+
+func (x *LlmAgentTeamConfigSnapshot) GetLlmAgentTeamConfigSnapshotConfigHash() string {
+	if x != nil {
+		return x.LlmAgentTeamConfigSnapshotConfigHash
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamConfigSnapshot) GetLlmAgentTeamConfigSnapshotCcaiServiceName() string {
+	if x != nil {
+		return x.LlmAgentTeamConfigSnapshotCcaiServiceName
+	}
+	return ""
+}
+
+func (x *LlmAgentTeamConfigSnapshot) GetLlmAgentTeamConfigSnapshotCcaiServiceConfig() *structpb.Struct {
+	if x != nil {
+		return x.LlmAgentTeamConfigSnapshotCcaiServiceConfig
+	}
+	return nil
+}
+
+func (x *LlmAgentTeamConfigSnapshot) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 // The list of contexts of each step collected in an outer list
 type SessionInfo_ContextSteps struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -15163,7 +15755,7 @@ type SessionInfo_ContextSteps struct {
 
 func (x *SessionInfo_ContextSteps) Reset() {
 	*x = SessionInfo_ContextSteps{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15175,7 +15767,7 @@ func (x *SessionInfo_ContextSteps) String() string {
 func (*SessionInfo_ContextSteps) ProtoMessage() {}
 
 func (x *SessionInfo_ContextSteps) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15498,8 +16090,7 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\x10reasoning_effort\x18\x01 \x01(\x0e2\x1b.ondewo.nlu.ReasoningEffortR\x0freasoningEffort\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x12\n" +
 	"\x04rate\x18\x03 \x01(\x01R\x04rate\x12A\n" +
-	"\x0fllm_token_usage\x18\x04 \x01(\v2\x19.ondewo.nlu.LlmTokenUsageR\rllmTokenUsage\"\xe9\n" +
-	"\n" +
+	"\x0fllm_token_usage\x18\x04 \x01(\v2\x19.ondewo.nlu.LlmTokenUsageR\rllmTokenUsage\"\xbb\v\n" +
 	"\x12LlmTelemetryReport\x12A\n" +
 	"\x0fllm_token_usage\x18\x01 \x01(\v2\x19.ondewo.nlu.LlmTokenUsageR\rllmTokenUsage\x121\n" +
 	"\x15tool_call_count_total\x18\x02 \x01(\x05R\x12toolCallCountTotal\x12$\n" +
@@ -15527,7 +16118,8 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\x16tool_call_tokens_total\x18\x12 \x01(\x03R\x13toolCallTokensTotal\x12F\n" +
 	" tool_call_duration_seconds_total\x18\x13 \x01(\x01R\x1ctoolCallDurationSecondsTotal\x12=\n" +
 	"\fsafety_stats\x18\x14 \x01(\v2\x1a.ondewo.nlu.LlmSafetyStatsR\vsafetyStats\x12A\n" +
-	"\x0ebase_urls_used\x18\x15 \x03(\v2\x1b.ondewo.nlu.LlmBaseUrlUsageR\fbaseUrlsUsed\"]\n" +
+	"\x0ebase_urls_used\x18\x15 \x03(\v2\x1b.ondewo.nlu.LlmBaseUrlUsageR\fbaseUrlsUsed\x12P\n" +
+	"\x15llm_agent_node_events\x18\x16 \x03(\v2\x1d.ondewo.nlu.LlmAgentNodeEventR\x12llmAgentNodeEvents\"]\n" +
 	"\x15LlmSafetyCategoryStat\x12\x1a\n" +
 	"\bcategory\x18\x01 \x01(\tR\bcategory\x12\x14\n" +
 	"\x05count\x18\x02 \x01(\x03R\x05count\x12\x12\n" +
@@ -16441,7 +17033,53 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"session_id\x18\x02 \x01(\tR\tsessionId\x12=\n" +
 	"\rresource_view\x18\x03 \x01(\x0e2\x18.ondewo.nlu.ResourceViewR\fresourceView\x129\n" +
 	"\n" +
-	"field_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\tfieldMask*q\n" +
+	"field_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\tfieldMask\"\xd1\a\n" +
+	"\x0fLlmAgentTeamRun\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12?\n" +
+	"\x1dllm_agent_team_run_session_id\x18\x02 \x01(\tR\x18llmAgentTeamRunSessionId\x12H\n" +
+	"\"llm_agent_team_run_session_step_id\x18\x03 \x01(\tR\x1cllmAgentTeamRunSessionStepId\x12L\n" +
+	"$llm_agent_team_run_ccai_service_name\x18\x04 \x01(\tR\x1ellmAgentTeamRunCcaiServiceName\x12[\n" +
+	",llm_agent_team_run_ccai_service_display_name\x18\x05 \x01(\tR%llmAgentTeamRunCcaiServiceDisplayName\x12E\n" +
+	" llm_agent_team_run_language_code\x18\x06 \x01(\tR\x1bllmAgentTeamRunLanguageCode\x12[\n" +
+	"\x1dllm_agent_team_run_start_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x18llmAgentTeamRunStartTime\x12D\n" +
+	" llm_agent_team_run_duration_in_s\x18\b \x01(\x02R\x1allmAgentTeamRunDurationInS\x12[\n" +
+	"\x19llm_agent_team_run_status\x18\t \x01(\x0e2!.ondewo.nlu.LlmAgentTeamRunStatusR\x15llmAgentTeamRunStatus\x12F\n" +
+	"!llm_agent_team_run_node_run_count\x18\n" +
+	" \x01(\x05R\x1bllmAgentTeamRunNodeRunCount\x12H\n" +
+	"\"llm_agent_team_run_user_query_text\x18\v \x01(\tR\x1cllmAgentTeamRunUserQueryText\x12A\n" +
+	"\x1ellm_agent_team_run_config_hash\x18\f \x01(\tR\x19llmAgentTeamRunConfigHash\x129\n" +
+	"\n" +
+	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\x0e \x01(\tR\tcreatedBy\"\xb8\x02\n" +
+	"\x15LlmAgentTeamRunFilter\x12,\n" +
+	"\x12ccai_service_names\x18\x01 \x03(\tR\x10ccaiServiceNames\x12\x1f\n" +
+	"\vsession_ids\x18\x02 \x03(\tR\n" +
+	"sessionIds\x12=\n" +
+	"\bstatuses\x18\x03 \x03(\x0e2!.ondewo.nlu.LlmAgentTeamRunStatusR\bstatuses\x126\n" +
+	"\bearliest\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bearliest\x122\n" +
+	"\x06latest\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x06latest\x12%\n" +
+	"\x0elanguage_codes\x18\x06 \x03(\tR\rlanguageCodes\"\xec\x01\n" +
+	"\x1bListLlmAgentTeamRunsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12[\n" +
+	"\x19llm_agent_team_run_filter\x18\x02 \x01(\v2!.ondewo.nlu.LlmAgentTeamRunFilterR\x15llmAgentTeamRunFilter\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x129\n" +
+	"\n" +
+	"field_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\tfieldMask\"\x92\x01\n" +
+	"\x1cListLlmAgentTeamRunsResponse\x12J\n" +
+	"\x13llm_agent_team_runs\x18\x01 \x03(\v2\x1b.ondewo.nlu.LlmAgentTeamRunR\x10llmAgentTeamRuns\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"_\n" +
+	"$GetLlmAgentTeamConfigSnapshotRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1f\n" +
+	"\vconfig_hash\x18\x02 \x01(\tR\n" +
+	"configHash\"\x99\x03\n" +
+	"\x1aLlmAgentTeamConfigSnapshot\x12X\n" +
+	"*llm_agent_team_config_snapshot_config_hash\x18\x01 \x01(\tR$llmAgentTeamConfigSnapshotConfigHash\x12c\n" +
+	"0llm_agent_team_config_snapshot_ccai_service_name\x18\x02 \x01(\tR)llmAgentTeamConfigSnapshotCcaiServiceName\x12\x80\x01\n" +
+	"2llm_agent_team_config_snapshot_ccai_service_config\x18\x03 \x01(\v2\x17.google.protobuf.StructR+llmAgentTeamConfigSnapshotCcaiServiceConfig\x129\n" +
+	"\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt*q\n" +
 	"\x11TranscriptionType\x12\"\n" +
 	"\x1eTRANSCRIPTION_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16TRANSCRIPTION_TYPE_S2T\x10\x01\x12\x1c\n" +
@@ -16562,7 +17200,12 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"$AUDIO_FILE_RESOURCE_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cAUDIO_FILE_RESOURCE_TYPE_T2S\x10\x01\x12 \n" +
 	"\x1cAUDIO_FILE_RESOURCE_TYPE_S2T\x10\x02\x12(\n" +
-	"$AUDIO_FILE_RESOURCE_TYPE_S2T_AND_T2S\x10\x032\xfbA\n" +
+	"$AUDIO_FILE_RESOURCE_TYPE_S2T_AND_T2S\x10\x03*\xb8\x01\n" +
+	"\x15LlmAgentTeamRunStatus\x12)\n" +
+	"%LLM_AGENT_TEAM_RUN_STATUS_UNSPECIFIED\x10\x00\x12'\n" +
+	"#LLM_AGENT_TEAM_RUN_STATUS_COMPLETED\x10\x01\x12$\n" +
+	" LLM_AGENT_TEAM_RUN_STATUS_FAILED\x10\x02\x12%\n" +
+	"!LLM_AGENT_TEAM_RUN_STATUS_STOPPED\x10\x032\xecD\n" +
 	"\bSessions\x12\x94\x01\n" +
 	"\fDetectIntent\x12\x1f.ondewo.nlu.DetectIntentRequest\x1a .ondewo.nlu.DetectIntentResponse\"A\x82\xd3\xe4\x93\x02;:\x01*\"6/v2/{session=projects/*/agent/sessions/*}:detectIntent\x12p\n" +
 	"\x15StreamingDetectIntent\x12(.ondewo.nlu.StreamingDetectIntentRequest\x1a).ondewo.nlu.StreamingDetectIntentResponse(\x010\x01\x12\x98\x01\n" +
@@ -16617,7 +17260,9 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\rAddAudioFiles\x12 .ondewo.nlu.AddAudioFilesRequest\x1a!.ondewo.nlu.AddAudioFilesResponse\"\x00\x12_\n" +
 	"\x10DeleteAudioFiles\x12#.ondewo.nlu.DeleteAudioFilesRequest\x1a$.ondewo.nlu.DeleteAudioFilesResponse\"\x00\x12b\n" +
 	"\x15GetAudioFileOfSession\x12(.ondewo.nlu.GetAudioFileOfSessionRequest\x1a\x1d.ondewo.nlu.AudioFileResource\"\x00\x12Y\n" +
-	"\x0eListAudioFiles\x12!.ondewo.nlu.ListAudioFilesRequest\x1a\".ondewo.nlu.ListAudioFilesResponse\"\x00B\x9b\x01\n" +
+	"\x0eListAudioFiles\x12!.ondewo.nlu.ListAudioFilesRequest\x1a\".ondewo.nlu.ListAudioFilesResponse\"\x00\x12\xa1\x01\n" +
+	"\x14ListLlmAgentTeamRuns\x12'.ondewo.nlu.ListLlmAgentTeamRunsRequest\x1a(.ondewo.nlu.ListLlmAgentTeamRunsResponse\"6\x82\xd3\xe4\x93\x020\x12./v2/{parent=projects/*/agent}/llmagentteamruns\x12\xca\x01\n" +
+	"\x1dGetLlmAgentTeamConfigSnapshot\x120.ondewo.nlu.GetLlmAgentTeamConfigSnapshotRequest\x1a&.ondewo.nlu.LlmAgentTeamConfigSnapshot\"O\x82\xd3\xe4\x93\x02I\x12G/v2/{parent=projects/*/agent}/llmagentteamconfigsnapshots/{config_hash}B\x9b\x01\n" +
 	"\x1ecom.google.cloud.dialogflow.v2B\fSessionProtoP\x01ZDgoogle.golang.org/genproto/googleapis/cloud/dialogflow/v2;dialogflow\xf8\x01\x01\xa2\x02\x02DF\xaa\x02\x1aGoogle.Cloud.Dialogflow.V2b\x06proto3"
 
 var (
@@ -16632,8 +17277,8 @@ func file_ondewo_nlu_session_proto_rawDescGZIP() []byte {
 	return file_ondewo_nlu_session_proto_rawDescData
 }
 
-var file_ondewo_nlu_session_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
-var file_ondewo_nlu_session_proto_msgTypes = make([]protoimpl.MessageInfo, 148)
+var file_ondewo_nlu_session_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
+var file_ondewo_nlu_session_proto_msgTypes = make([]protoimpl.MessageInfo, 154)
 var file_ondewo_nlu_session_proto_goTypes = []any{
 	(TranscriptionType)(0),                             // 0: ondewo.nlu.TranscriptionType
 	(ReasoningEffort)(0),                               // 1: ondewo.nlu.ReasoningEffort
@@ -16656,578 +17301,601 @@ var file_ondewo_nlu_session_proto_goTypes = []any{
 	(FeedbackTimeGranularity)(0),                       // 18: ondewo.nlu.FeedbackTimeGranularity
 	(ResourceView)(0),                                  // 19: ondewo.nlu.ResourceView
 	(AudioFileResourceType)(0),                         // 20: ondewo.nlu.AudioFileResourceType
-	(StreamingRecognitionResult_MessageType)(0),        // 21: ondewo.nlu.StreamingRecognitionResult.MessageType
-	(Session_View)(0),                                  // 22: ondewo.nlu.Session.View
-	(SessionReview_View)(0),                            // 23: ondewo.nlu.SessionReview.View
-	(*DetectIntentRequest)(nil),                        // 24: ondewo.nlu.DetectIntentRequest
-	(*DetectIntentResponse)(nil),                       // 25: ondewo.nlu.DetectIntentResponse
-	(*QueryParameters)(nil),                            // 26: ondewo.nlu.QueryParameters
-	(*S2TTranscription)(nil),                           // 27: ondewo.nlu.S2tTranscription
-	(*QueryInput)(nil),                                 // 28: ondewo.nlu.QueryInput
-	(*LlmTokenUsage)(nil),                              // 29: ondewo.nlu.LlmTokenUsage
-	(*LlmToolCallMetadata)(nil),                        // 30: ondewo.nlu.LlmToolCallMetadata
-	(*LlmThinkingMetadata)(nil),                        // 31: ondewo.nlu.LlmThinkingMetadata
-	(*LlmTelemetry)(nil),                               // 32: ondewo.nlu.LlmTelemetry
-	(*LlmSafetyFinding)(nil),                           // 33: ondewo.nlu.LlmSafetyFinding
-	(*LlmSafetyAssessment)(nil),                        // 34: ondewo.nlu.LlmSafetyAssessment
-	(*LlmRetrievedChunk)(nil),                          // 35: ondewo.nlu.LlmRetrievedChunk
-	(*LlmRetrievalMetadata)(nil),                       // 36: ondewo.nlu.LlmRetrievalMetadata
-	(*LlmLatencyStats)(nil),                            // 37: ondewo.nlu.LlmLatencyStats
-	(*LlmCacheStats)(nil),                              // 38: ondewo.nlu.LlmCacheStats
-	(*LlmModelUsage)(nil),                              // 39: ondewo.nlu.LlmModelUsage
-	(*LlmProviderUsage)(nil),                           // 40: ondewo.nlu.LlmProviderUsage
-	(*LlmCcaiServiceUsage)(nil),                        // 41: ondewo.nlu.LlmCcaiServiceUsage
-	(*LlmBaseUrlUsage)(nil),                            // 42: ondewo.nlu.LlmBaseUrlUsage
-	(*LlmAgentUsage)(nil),                              // 43: ondewo.nlu.LlmAgentUsage
-	(*LlmToolUsage)(nil),                               // 44: ondewo.nlu.LlmToolUsage
-	(*LlmErrorStat)(nil),                               // 45: ondewo.nlu.LlmErrorStat
-	(*LlmErrorStats)(nil),                              // 46: ondewo.nlu.LlmErrorStats
-	(*LlmFinishReasonStat)(nil),                        // 47: ondewo.nlu.LlmFinishReasonStat
-	(*LlmReasoningEffortStat)(nil),                     // 48: ondewo.nlu.LlmReasoningEffortStat
-	(*LlmTelemetryReport)(nil),                         // 49: ondewo.nlu.LlmTelemetryReport
-	(*LlmSafetyCategoryStat)(nil),                      // 50: ondewo.nlu.LlmSafetyCategoryStat
-	(*LlmSafetyStats)(nil),                             // 51: ondewo.nlu.LlmSafetyStats
-	(*LlmCallStartedEvent)(nil),                        // 52: ondewo.nlu.LlmCallStartedEvent
-	(*LlmCallFinishedEvent)(nil),                       // 53: ondewo.nlu.LlmCallFinishedEvent
-	(*LlmToolCallStartedEvent)(nil),                    // 54: ondewo.nlu.LlmToolCallStartedEvent
-	(*LlmToolCallFinishedEvent)(nil),                   // 55: ondewo.nlu.LlmToolCallFinishedEvent
-	(*LlmThinkingDeltaEvent)(nil),                      // 56: ondewo.nlu.LlmThinkingDeltaEvent
-	(*LlmTokenUsageUpdateEvent)(nil),                   // 57: ondewo.nlu.LlmTokenUsageUpdateEvent
-	(*LlmAgentNodeEvent)(nil),                          // 58: ondewo.nlu.LlmAgentNodeEvent
-	(*ReferencedChunk)(nil),                            // 59: ondewo.nlu.ReferencedChunk
-	(*QueryResult)(nil),                                // 60: ondewo.nlu.QueryResult
-	(*StreamingDetectIntentRequest)(nil),               // 61: ondewo.nlu.StreamingDetectIntentRequest
-	(*StreamingDetectIntentResponse)(nil),              // 62: ondewo.nlu.StreamingDetectIntentResponse
-	(*TurnControl)(nil),                                // 63: ondewo.nlu.TurnControl
-	(*CancelTurn)(nil),                                 // 64: ondewo.nlu.CancelTurn
-	(*HeardMessage)(nil),                               // 65: ondewo.nlu.HeardMessage
-	(*HeardReport)(nil),                                // 66: ondewo.nlu.HeardReport
-	(*DiscardDraft)(nil),                               // 67: ondewo.nlu.DiscardDraft
-	(*TurnControlAck)(nil),                             // 68: ondewo.nlu.TurnControlAck
-	(*InterruptTurnRequest)(nil),                       // 69: ondewo.nlu.InterruptTurnRequest
-	(*InterruptTurnResponse)(nil),                      // 70: ondewo.nlu.InterruptTurnResponse
-	(*WarmTransferIntroConfig)(nil),                    // 71: ondewo.nlu.WarmTransferIntroConfig
-	(*PrepareWarmTransferIntroRequest)(nil),            // 72: ondewo.nlu.PrepareWarmTransferIntroRequest
-	(*PrepareWarmTransferIntroResponse)(nil),           // 73: ondewo.nlu.PrepareWarmTransferIntroResponse
-	(*GetWarmTransferIntroOutcomeRequest)(nil),         // 74: ondewo.nlu.GetWarmTransferIntroOutcomeRequest
-	(*WarmTransferIntroOutcome)(nil),                   // 75: ondewo.nlu.WarmTransferIntroOutcome
-	(*StreamingRecognitionResult)(nil),                 // 76: ondewo.nlu.StreamingRecognitionResult
-	(*InputAudioConfig)(nil),                           // 77: ondewo.nlu.InputAudioConfig
-	(*TextInput)(nil),                                  // 78: ondewo.nlu.TextInput
-	(*EventInput)(nil),                                 // 79: ondewo.nlu.EventInput
-	(*Session)(nil),                                    // 80: ondewo.nlu.Session
-	(*SessionStep)(nil),                                // 81: ondewo.nlu.SessionStep
-	(*SessionStepInterruption)(nil),                    // 82: ondewo.nlu.SessionStepInterruption
-	(*GetSessionStepRequest)(nil),                      // 83: ondewo.nlu.GetSessionStepRequest
-	(*UpdateSessionStepRequest)(nil),                   // 84: ondewo.nlu.UpdateSessionStepRequest
-	(*DeleteSessionStepRequest)(nil),                   // 85: ondewo.nlu.DeleteSessionStepRequest
-	(*CreateSessionStepRequest)(nil),                   // 86: ondewo.nlu.CreateSessionStepRequest
-	(*ListSessionsRequest)(nil),                        // 87: ondewo.nlu.ListSessionsRequest
-	(*ContextFilter)(nil),                              // 88: ondewo.nlu.ContextFilter
-	(*SessionFilter)(nil),                              // 89: ondewo.nlu.SessionFilter
-	(*SessionInfo)(nil),                                // 90: ondewo.nlu.SessionInfo
-	(*ListSessionsResponse)(nil),                       // 91: ondewo.nlu.ListSessionsResponse
-	(*GetSessionRequest)(nil),                          // 92: ondewo.nlu.GetSessionRequest
-	(*CreateSessionRequest)(nil),                       // 93: ondewo.nlu.CreateSessionRequest
-	(*DeleteSessionRequest)(nil),                       // 94: ondewo.nlu.DeleteSessionRequest
-	(*CreateSessionReviewRequest)(nil),                 // 95: ondewo.nlu.CreateSessionReviewRequest
-	(*SessionReview)(nil),                              // 96: ondewo.nlu.SessionReview
-	(*SessionReviewStep)(nil),                          // 97: ondewo.nlu.SessionReviewStep
-	(*DetectedIntent)(nil),                             // 98: ondewo.nlu.DetectedIntent
-	(*ListSessionLabelsRequest)(nil),                   // 99: ondewo.nlu.ListSessionLabelsRequest
-	(*ListSessionLabelsOfAllSessionsRequest)(nil),      // 100: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
-	(*ListSessionLabelsResponse)(nil),                  // 101: ondewo.nlu.ListSessionLabelsResponse
-	(*ListLanguageCodesOfAllSessionsRequest)(nil),      // 102: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
-	(*ListLanguageCodesResponse)(nil),                  // 103: ondewo.nlu.ListLanguageCodesResponse
-	(*ListMatchedIntentsOfAllSessionsRequest)(nil),     // 104: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
-	(*ListMatchedIntentsResponse)(nil),                 // 105: ondewo.nlu.ListMatchedIntentsResponse
-	(*ListMatchedEntityTypesOfAllSessionsRequest)(nil), // 106: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
-	(*ListMatchedEntityTypesResponse)(nil),             // 107: ondewo.nlu.ListMatchedEntityTypesResponse
-	(*ListUserIdsOfAllSessionsRequest)(nil),            // 108: ondewo.nlu.ListUserIdsOfAllSessionsRequest
-	(*ListUserIdsResponse)(nil),                        // 109: ondewo.nlu.ListUserIdsResponse
-	(*ListIdentifiedUserIdsOfAllSessionsRequest)(nil),  // 110: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
-	(*ListIdentifiedUserIdsResponse)(nil),              // 111: ondewo.nlu.ListIdentifiedUserIdsResponse
-	(*ListTagsOfAllSessionsRequest)(nil),               // 112: ondewo.nlu.ListTagsOfAllSessionsRequest
-	(*ListTagsResponse)(nil),                           // 113: ondewo.nlu.ListTagsResponse
-	(*ListInputContextsOfAllSessionsRequest)(nil),      // 114: ondewo.nlu.ListInputContextsOfAllSessionsRequest
-	(*ListInputContextsResponse)(nil),                  // 115: ondewo.nlu.ListInputContextsResponse
-	(*ListOutputContextsOfAllSessionsRequest)(nil),     // 116: ondewo.nlu.ListOutputContextsOfAllSessionsRequest
-	(*ListOutputContextsResponse)(nil),                 // 117: ondewo.nlu.ListOutputContextsResponse
-	(*ListPlatformsOfAllSessionsRequest)(nil),          // 118: ondewo.nlu.ListPlatformsOfAllSessionsRequest
-	(*ListPlatformsResponse)(nil),                      // 119: ondewo.nlu.ListPlatformsResponse
-	(*ListAccountIdsOfAllSessionsRequest)(nil),         // 120: ondewo.nlu.ListAccountIdsOfAllSessionsRequest
-	(*ListAccountIdsResponse)(nil),                     // 121: ondewo.nlu.ListAccountIdsResponse
-	(*ListPropertyIdsOfAllSessionsRequest)(nil),        // 122: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
-	(*ListPropertyIdsResponse)(nil),                    // 123: ondewo.nlu.ListPropertyIdsResponse
-	(*ListDatastreamIdsOfAllSessionsRequest)(nil),      // 124: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
-	(*ListDatastreamIdsResponse)(nil),                  // 125: ondewo.nlu.ListDatastreamIdsResponse
-	(*ListOriginIdsOfAllSessionsRequest)(nil),          // 126: ondewo.nlu.ListOriginIdsOfAllSessionsRequest
-	(*ListOriginIdsResponse)(nil),                      // 127: ondewo.nlu.ListOriginIdsResponse
-	(*AddSessionLabelsRequest)(nil),                    // 128: ondewo.nlu.AddSessionLabelsRequest
-	(*DeleteSessionLabelsRequest)(nil),                 // 129: ondewo.nlu.DeleteSessionLabelsRequest
-	(*AddSessionCommentRequest)(nil),                   // 130: ondewo.nlu.AddSessionCommentRequest
-	(*DeleteSessionCommentsRequest)(nil),               // 131: ondewo.nlu.DeleteSessionCommentsRequest
-	(*UpdateSessionCommentsRequest)(nil),               // 132: ondewo.nlu.UpdateSessionCommentsRequest
-	(*ListSessionCommentsRequest)(nil),                 // 133: ondewo.nlu.ListSessionCommentsRequest
-	(*ListSessionCommentsOfAllSessionsRequest)(nil),    // 134: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
-	(*ListSessionCommentsResponse)(nil),                // 135: ondewo.nlu.ListSessionCommentsResponse
-	(*SessionFeedback)(nil),                            // 136: ondewo.nlu.SessionFeedback
-	(*AddSessionFeedbackRequest)(nil),                  // 137: ondewo.nlu.AddSessionFeedbackRequest
-	(*AddSessionStepFeedbackRequest)(nil),              // 138: ondewo.nlu.AddSessionStepFeedbackRequest
-	(*GetSessionFeedbackRequest)(nil),                  // 139: ondewo.nlu.GetSessionFeedbackRequest
-	(*UpdateSessionFeedbackRequest)(nil),               // 140: ondewo.nlu.UpdateSessionFeedbackRequest
-	(*DeleteSessionFeedbackRequest)(nil),               // 141: ondewo.nlu.DeleteSessionFeedbackRequest
-	(*ListSessionFeedbackRequest)(nil),                 // 142: ondewo.nlu.ListSessionFeedbackRequest
-	(*ListSessionFeedbackOfAllSessionsRequest)(nil),    // 143: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
-	(*ListSessionFeedbackResponse)(nil),                // 144: ondewo.nlu.ListSessionFeedbackResponse
-	(*FeedbackFilter)(nil),                             // 145: ondewo.nlu.FeedbackFilter
-	(*FeedbackBreakdownBucket)(nil),                    // 146: ondewo.nlu.FeedbackBreakdownBucket
-	(*FeedbackStatistics)(nil),                         // 147: ondewo.nlu.FeedbackStatistics
-	(*GetFeedbackStatisticsRequest)(nil),               // 148: ondewo.nlu.GetFeedbackStatisticsRequest
-	(*GetFeedbackStatisticsResponse)(nil),              // 149: ondewo.nlu.GetFeedbackStatisticsResponse
-	(*FeedbackTimeSeriesBucket)(nil),                   // 150: ondewo.nlu.FeedbackTimeSeriesBucket
-	(*GetFeedbackStatisticsTimeSeriesRequest)(nil),     // 151: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
-	(*GetFeedbackStatisticsTimeSeriesResponse)(nil),    // 152: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
-	(*ListSessionReviewsRequest)(nil),                  // 153: ondewo.nlu.ListSessionReviewsRequest
-	(*ListSessionReviewsResponse)(nil),                 // 154: ondewo.nlu.ListSessionReviewsResponse
-	(*GetSessionReviewRequest)(nil),                    // 155: ondewo.nlu.GetSessionReviewRequest
-	(*GetLatestSessionReviewRequest)(nil),              // 156: ondewo.nlu.GetLatestSessionReviewRequest
-	(*FileResource)(nil),                               // 157: ondewo.nlu.FileResource
-	(*DocumentFileResource)(nil),                       // 158: ondewo.nlu.DocumentFileResource
-	(*ImageFileResource)(nil),                          // 159: ondewo.nlu.ImageFileResource
-	(*AudioFileResource)(nil),                          // 160: ondewo.nlu.AudioFileResource
-	(*VideoFileResource)(nil),                          // 161: ondewo.nlu.VideoFileResource
-	(*GetAudioFilesRequest)(nil),                       // 162: ondewo.nlu.GetAudioFilesRequest
-	(*GetAudioFilesResponse)(nil),                      // 163: ondewo.nlu.GetAudioFilesResponse
-	(*AddAudioFilesRequest)(nil),                       // 164: ondewo.nlu.AddAudioFilesRequest
-	(*AddAudioFilesResponse)(nil),                      // 165: ondewo.nlu.AddAudioFilesResponse
-	(*DeleteAudioFilesRequest)(nil),                    // 166: ondewo.nlu.DeleteAudioFilesRequest
-	(*DeleteAudioFilesResponse)(nil),                   // 167: ondewo.nlu.DeleteAudioFilesResponse
-	(*ListAudioFilesRequest)(nil),                      // 168: ondewo.nlu.ListAudioFilesRequest
-	(*ListAudioFilesResponse)(nil),                     // 169: ondewo.nlu.ListAudioFilesResponse
-	(*GetAudioFileOfSessionRequest)(nil),               // 170: ondewo.nlu.GetAudioFileOfSessionRequest
-	(*SessionInfo_ContextSteps)(nil),                   // 171: ondewo.nlu.SessionInfo.ContextSteps
-	(*status.Status)(nil),                              // 172: google.rpc.Status
-	(*latlng.LatLng)(nil),                              // 173: google.type.LatLng
-	(*Context)(nil),                                    // 174: ondewo.nlu.Context
-	(*structpb.Struct)(nil),                            // 175: google.protobuf.Struct
-	(Intent_Message_Platform)(0),                       // 176: ondewo.nlu.Intent.Message.Platform
-	(*timestamppb.Timestamp)(nil),                      // 177: google.protobuf.Timestamp
-	(*LlmEvaluationFeedback)(nil),                      // 178: ondewo.nlu.LlmEvaluationFeedback
-	(CcaiServiceProvider)(0),                           // 179: ondewo.nlu.CcaiServiceProvider
-	(*Intent_Message)(nil),                             // 180: ondewo.nlu.Intent.Message
-	(*Intent)(nil),                                     // 181: ondewo.nlu.Intent
-	(*fieldmaskpb.FieldMask)(nil),                      // 182: google.protobuf.FieldMask
-	(*EntityType)(nil),                                 // 183: ondewo.nlu.EntityType
-	(*Comment)(nil),                                    // 184: ondewo.nlu.Comment
-	(*Intent_TrainingPhrase)(nil),                      // 185: ondewo.nlu.Intent.TrainingPhrase
-	(SortingMode)(0),                                   // 186: ondewo.nlu.SortingMode
-	(*emptypb.Empty)(nil),                              // 187: google.protobuf.Empty
+	(LlmAgentTeamRunStatus)(0),                         // 21: ondewo.nlu.LlmAgentTeamRunStatus
+	(StreamingRecognitionResult_MessageType)(0),        // 22: ondewo.nlu.StreamingRecognitionResult.MessageType
+	(Session_View)(0),                                  // 23: ondewo.nlu.Session.View
+	(SessionReview_View)(0),                            // 24: ondewo.nlu.SessionReview.View
+	(*DetectIntentRequest)(nil),                        // 25: ondewo.nlu.DetectIntentRequest
+	(*DetectIntentResponse)(nil),                       // 26: ondewo.nlu.DetectIntentResponse
+	(*QueryParameters)(nil),                            // 27: ondewo.nlu.QueryParameters
+	(*S2TTranscription)(nil),                           // 28: ondewo.nlu.S2tTranscription
+	(*QueryInput)(nil),                                 // 29: ondewo.nlu.QueryInput
+	(*LlmTokenUsage)(nil),                              // 30: ondewo.nlu.LlmTokenUsage
+	(*LlmToolCallMetadata)(nil),                        // 31: ondewo.nlu.LlmToolCallMetadata
+	(*LlmThinkingMetadata)(nil),                        // 32: ondewo.nlu.LlmThinkingMetadata
+	(*LlmTelemetry)(nil),                               // 33: ondewo.nlu.LlmTelemetry
+	(*LlmSafetyFinding)(nil),                           // 34: ondewo.nlu.LlmSafetyFinding
+	(*LlmSafetyAssessment)(nil),                        // 35: ondewo.nlu.LlmSafetyAssessment
+	(*LlmRetrievedChunk)(nil),                          // 36: ondewo.nlu.LlmRetrievedChunk
+	(*LlmRetrievalMetadata)(nil),                       // 37: ondewo.nlu.LlmRetrievalMetadata
+	(*LlmLatencyStats)(nil),                            // 38: ondewo.nlu.LlmLatencyStats
+	(*LlmCacheStats)(nil),                              // 39: ondewo.nlu.LlmCacheStats
+	(*LlmModelUsage)(nil),                              // 40: ondewo.nlu.LlmModelUsage
+	(*LlmProviderUsage)(nil),                           // 41: ondewo.nlu.LlmProviderUsage
+	(*LlmCcaiServiceUsage)(nil),                        // 42: ondewo.nlu.LlmCcaiServiceUsage
+	(*LlmBaseUrlUsage)(nil),                            // 43: ondewo.nlu.LlmBaseUrlUsage
+	(*LlmAgentUsage)(nil),                              // 44: ondewo.nlu.LlmAgentUsage
+	(*LlmToolUsage)(nil),                               // 45: ondewo.nlu.LlmToolUsage
+	(*LlmErrorStat)(nil),                               // 46: ondewo.nlu.LlmErrorStat
+	(*LlmErrorStats)(nil),                              // 47: ondewo.nlu.LlmErrorStats
+	(*LlmFinishReasonStat)(nil),                        // 48: ondewo.nlu.LlmFinishReasonStat
+	(*LlmReasoningEffortStat)(nil),                     // 49: ondewo.nlu.LlmReasoningEffortStat
+	(*LlmTelemetryReport)(nil),                         // 50: ondewo.nlu.LlmTelemetryReport
+	(*LlmSafetyCategoryStat)(nil),                      // 51: ondewo.nlu.LlmSafetyCategoryStat
+	(*LlmSafetyStats)(nil),                             // 52: ondewo.nlu.LlmSafetyStats
+	(*LlmCallStartedEvent)(nil),                        // 53: ondewo.nlu.LlmCallStartedEvent
+	(*LlmCallFinishedEvent)(nil),                       // 54: ondewo.nlu.LlmCallFinishedEvent
+	(*LlmToolCallStartedEvent)(nil),                    // 55: ondewo.nlu.LlmToolCallStartedEvent
+	(*LlmToolCallFinishedEvent)(nil),                   // 56: ondewo.nlu.LlmToolCallFinishedEvent
+	(*LlmThinkingDeltaEvent)(nil),                      // 57: ondewo.nlu.LlmThinkingDeltaEvent
+	(*LlmTokenUsageUpdateEvent)(nil),                   // 58: ondewo.nlu.LlmTokenUsageUpdateEvent
+	(*LlmAgentNodeEvent)(nil),                          // 59: ondewo.nlu.LlmAgentNodeEvent
+	(*ReferencedChunk)(nil),                            // 60: ondewo.nlu.ReferencedChunk
+	(*QueryResult)(nil),                                // 61: ondewo.nlu.QueryResult
+	(*StreamingDetectIntentRequest)(nil),               // 62: ondewo.nlu.StreamingDetectIntentRequest
+	(*StreamingDetectIntentResponse)(nil),              // 63: ondewo.nlu.StreamingDetectIntentResponse
+	(*TurnControl)(nil),                                // 64: ondewo.nlu.TurnControl
+	(*CancelTurn)(nil),                                 // 65: ondewo.nlu.CancelTurn
+	(*HeardMessage)(nil),                               // 66: ondewo.nlu.HeardMessage
+	(*HeardReport)(nil),                                // 67: ondewo.nlu.HeardReport
+	(*DiscardDraft)(nil),                               // 68: ondewo.nlu.DiscardDraft
+	(*TurnControlAck)(nil),                             // 69: ondewo.nlu.TurnControlAck
+	(*InterruptTurnRequest)(nil),                       // 70: ondewo.nlu.InterruptTurnRequest
+	(*InterruptTurnResponse)(nil),                      // 71: ondewo.nlu.InterruptTurnResponse
+	(*WarmTransferIntroConfig)(nil),                    // 72: ondewo.nlu.WarmTransferIntroConfig
+	(*PrepareWarmTransferIntroRequest)(nil),            // 73: ondewo.nlu.PrepareWarmTransferIntroRequest
+	(*PrepareWarmTransferIntroResponse)(nil),           // 74: ondewo.nlu.PrepareWarmTransferIntroResponse
+	(*GetWarmTransferIntroOutcomeRequest)(nil),         // 75: ondewo.nlu.GetWarmTransferIntroOutcomeRequest
+	(*WarmTransferIntroOutcome)(nil),                   // 76: ondewo.nlu.WarmTransferIntroOutcome
+	(*StreamingRecognitionResult)(nil),                 // 77: ondewo.nlu.StreamingRecognitionResult
+	(*InputAudioConfig)(nil),                           // 78: ondewo.nlu.InputAudioConfig
+	(*TextInput)(nil),                                  // 79: ondewo.nlu.TextInput
+	(*EventInput)(nil),                                 // 80: ondewo.nlu.EventInput
+	(*Session)(nil),                                    // 81: ondewo.nlu.Session
+	(*SessionStep)(nil),                                // 82: ondewo.nlu.SessionStep
+	(*SessionStepInterruption)(nil),                    // 83: ondewo.nlu.SessionStepInterruption
+	(*GetSessionStepRequest)(nil),                      // 84: ondewo.nlu.GetSessionStepRequest
+	(*UpdateSessionStepRequest)(nil),                   // 85: ondewo.nlu.UpdateSessionStepRequest
+	(*DeleteSessionStepRequest)(nil),                   // 86: ondewo.nlu.DeleteSessionStepRequest
+	(*CreateSessionStepRequest)(nil),                   // 87: ondewo.nlu.CreateSessionStepRequest
+	(*ListSessionsRequest)(nil),                        // 88: ondewo.nlu.ListSessionsRequest
+	(*ContextFilter)(nil),                              // 89: ondewo.nlu.ContextFilter
+	(*SessionFilter)(nil),                              // 90: ondewo.nlu.SessionFilter
+	(*SessionInfo)(nil),                                // 91: ondewo.nlu.SessionInfo
+	(*ListSessionsResponse)(nil),                       // 92: ondewo.nlu.ListSessionsResponse
+	(*GetSessionRequest)(nil),                          // 93: ondewo.nlu.GetSessionRequest
+	(*CreateSessionRequest)(nil),                       // 94: ondewo.nlu.CreateSessionRequest
+	(*DeleteSessionRequest)(nil),                       // 95: ondewo.nlu.DeleteSessionRequest
+	(*CreateSessionReviewRequest)(nil),                 // 96: ondewo.nlu.CreateSessionReviewRequest
+	(*SessionReview)(nil),                              // 97: ondewo.nlu.SessionReview
+	(*SessionReviewStep)(nil),                          // 98: ondewo.nlu.SessionReviewStep
+	(*DetectedIntent)(nil),                             // 99: ondewo.nlu.DetectedIntent
+	(*ListSessionLabelsRequest)(nil),                   // 100: ondewo.nlu.ListSessionLabelsRequest
+	(*ListSessionLabelsOfAllSessionsRequest)(nil),      // 101: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
+	(*ListSessionLabelsResponse)(nil),                  // 102: ondewo.nlu.ListSessionLabelsResponse
+	(*ListLanguageCodesOfAllSessionsRequest)(nil),      // 103: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
+	(*ListLanguageCodesResponse)(nil),                  // 104: ondewo.nlu.ListLanguageCodesResponse
+	(*ListMatchedIntentsOfAllSessionsRequest)(nil),     // 105: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
+	(*ListMatchedIntentsResponse)(nil),                 // 106: ondewo.nlu.ListMatchedIntentsResponse
+	(*ListMatchedEntityTypesOfAllSessionsRequest)(nil), // 107: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
+	(*ListMatchedEntityTypesResponse)(nil),             // 108: ondewo.nlu.ListMatchedEntityTypesResponse
+	(*ListUserIdsOfAllSessionsRequest)(nil),            // 109: ondewo.nlu.ListUserIdsOfAllSessionsRequest
+	(*ListUserIdsResponse)(nil),                        // 110: ondewo.nlu.ListUserIdsResponse
+	(*ListIdentifiedUserIdsOfAllSessionsRequest)(nil),  // 111: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
+	(*ListIdentifiedUserIdsResponse)(nil),              // 112: ondewo.nlu.ListIdentifiedUserIdsResponse
+	(*ListTagsOfAllSessionsRequest)(nil),               // 113: ondewo.nlu.ListTagsOfAllSessionsRequest
+	(*ListTagsResponse)(nil),                           // 114: ondewo.nlu.ListTagsResponse
+	(*ListInputContextsOfAllSessionsRequest)(nil),      // 115: ondewo.nlu.ListInputContextsOfAllSessionsRequest
+	(*ListInputContextsResponse)(nil),                  // 116: ondewo.nlu.ListInputContextsResponse
+	(*ListOutputContextsOfAllSessionsRequest)(nil),     // 117: ondewo.nlu.ListOutputContextsOfAllSessionsRequest
+	(*ListOutputContextsResponse)(nil),                 // 118: ondewo.nlu.ListOutputContextsResponse
+	(*ListPlatformsOfAllSessionsRequest)(nil),          // 119: ondewo.nlu.ListPlatformsOfAllSessionsRequest
+	(*ListPlatformsResponse)(nil),                      // 120: ondewo.nlu.ListPlatformsResponse
+	(*ListAccountIdsOfAllSessionsRequest)(nil),         // 121: ondewo.nlu.ListAccountIdsOfAllSessionsRequest
+	(*ListAccountIdsResponse)(nil),                     // 122: ondewo.nlu.ListAccountIdsResponse
+	(*ListPropertyIdsOfAllSessionsRequest)(nil),        // 123: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
+	(*ListPropertyIdsResponse)(nil),                    // 124: ondewo.nlu.ListPropertyIdsResponse
+	(*ListDatastreamIdsOfAllSessionsRequest)(nil),      // 125: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
+	(*ListDatastreamIdsResponse)(nil),                  // 126: ondewo.nlu.ListDatastreamIdsResponse
+	(*ListOriginIdsOfAllSessionsRequest)(nil),          // 127: ondewo.nlu.ListOriginIdsOfAllSessionsRequest
+	(*ListOriginIdsResponse)(nil),                      // 128: ondewo.nlu.ListOriginIdsResponse
+	(*AddSessionLabelsRequest)(nil),                    // 129: ondewo.nlu.AddSessionLabelsRequest
+	(*DeleteSessionLabelsRequest)(nil),                 // 130: ondewo.nlu.DeleteSessionLabelsRequest
+	(*AddSessionCommentRequest)(nil),                   // 131: ondewo.nlu.AddSessionCommentRequest
+	(*DeleteSessionCommentsRequest)(nil),               // 132: ondewo.nlu.DeleteSessionCommentsRequest
+	(*UpdateSessionCommentsRequest)(nil),               // 133: ondewo.nlu.UpdateSessionCommentsRequest
+	(*ListSessionCommentsRequest)(nil),                 // 134: ondewo.nlu.ListSessionCommentsRequest
+	(*ListSessionCommentsOfAllSessionsRequest)(nil),    // 135: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
+	(*ListSessionCommentsResponse)(nil),                // 136: ondewo.nlu.ListSessionCommentsResponse
+	(*SessionFeedback)(nil),                            // 137: ondewo.nlu.SessionFeedback
+	(*AddSessionFeedbackRequest)(nil),                  // 138: ondewo.nlu.AddSessionFeedbackRequest
+	(*AddSessionStepFeedbackRequest)(nil),              // 139: ondewo.nlu.AddSessionStepFeedbackRequest
+	(*GetSessionFeedbackRequest)(nil),                  // 140: ondewo.nlu.GetSessionFeedbackRequest
+	(*UpdateSessionFeedbackRequest)(nil),               // 141: ondewo.nlu.UpdateSessionFeedbackRequest
+	(*DeleteSessionFeedbackRequest)(nil),               // 142: ondewo.nlu.DeleteSessionFeedbackRequest
+	(*ListSessionFeedbackRequest)(nil),                 // 143: ondewo.nlu.ListSessionFeedbackRequest
+	(*ListSessionFeedbackOfAllSessionsRequest)(nil),    // 144: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
+	(*ListSessionFeedbackResponse)(nil),                // 145: ondewo.nlu.ListSessionFeedbackResponse
+	(*FeedbackFilter)(nil),                             // 146: ondewo.nlu.FeedbackFilter
+	(*FeedbackBreakdownBucket)(nil),                    // 147: ondewo.nlu.FeedbackBreakdownBucket
+	(*FeedbackStatistics)(nil),                         // 148: ondewo.nlu.FeedbackStatistics
+	(*GetFeedbackStatisticsRequest)(nil),               // 149: ondewo.nlu.GetFeedbackStatisticsRequest
+	(*GetFeedbackStatisticsResponse)(nil),              // 150: ondewo.nlu.GetFeedbackStatisticsResponse
+	(*FeedbackTimeSeriesBucket)(nil),                   // 151: ondewo.nlu.FeedbackTimeSeriesBucket
+	(*GetFeedbackStatisticsTimeSeriesRequest)(nil),     // 152: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
+	(*GetFeedbackStatisticsTimeSeriesResponse)(nil),    // 153: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
+	(*ListSessionReviewsRequest)(nil),                  // 154: ondewo.nlu.ListSessionReviewsRequest
+	(*ListSessionReviewsResponse)(nil),                 // 155: ondewo.nlu.ListSessionReviewsResponse
+	(*GetSessionReviewRequest)(nil),                    // 156: ondewo.nlu.GetSessionReviewRequest
+	(*GetLatestSessionReviewRequest)(nil),              // 157: ondewo.nlu.GetLatestSessionReviewRequest
+	(*FileResource)(nil),                               // 158: ondewo.nlu.FileResource
+	(*DocumentFileResource)(nil),                       // 159: ondewo.nlu.DocumentFileResource
+	(*ImageFileResource)(nil),                          // 160: ondewo.nlu.ImageFileResource
+	(*AudioFileResource)(nil),                          // 161: ondewo.nlu.AudioFileResource
+	(*VideoFileResource)(nil),                          // 162: ondewo.nlu.VideoFileResource
+	(*GetAudioFilesRequest)(nil),                       // 163: ondewo.nlu.GetAudioFilesRequest
+	(*GetAudioFilesResponse)(nil),                      // 164: ondewo.nlu.GetAudioFilesResponse
+	(*AddAudioFilesRequest)(nil),                       // 165: ondewo.nlu.AddAudioFilesRequest
+	(*AddAudioFilesResponse)(nil),                      // 166: ondewo.nlu.AddAudioFilesResponse
+	(*DeleteAudioFilesRequest)(nil),                    // 167: ondewo.nlu.DeleteAudioFilesRequest
+	(*DeleteAudioFilesResponse)(nil),                   // 168: ondewo.nlu.DeleteAudioFilesResponse
+	(*ListAudioFilesRequest)(nil),                      // 169: ondewo.nlu.ListAudioFilesRequest
+	(*ListAudioFilesResponse)(nil),                     // 170: ondewo.nlu.ListAudioFilesResponse
+	(*GetAudioFileOfSessionRequest)(nil),               // 171: ondewo.nlu.GetAudioFileOfSessionRequest
+	(*LlmAgentTeamRun)(nil),                            // 172: ondewo.nlu.LlmAgentTeamRun
+	(*LlmAgentTeamRunFilter)(nil),                      // 173: ondewo.nlu.LlmAgentTeamRunFilter
+	(*ListLlmAgentTeamRunsRequest)(nil),                // 174: ondewo.nlu.ListLlmAgentTeamRunsRequest
+	(*ListLlmAgentTeamRunsResponse)(nil),               // 175: ondewo.nlu.ListLlmAgentTeamRunsResponse
+	(*GetLlmAgentTeamConfigSnapshotRequest)(nil),       // 176: ondewo.nlu.GetLlmAgentTeamConfigSnapshotRequest
+	(*LlmAgentTeamConfigSnapshot)(nil),                 // 177: ondewo.nlu.LlmAgentTeamConfigSnapshot
+	(*SessionInfo_ContextSteps)(nil),                   // 178: ondewo.nlu.SessionInfo.ContextSteps
+	(*status.Status)(nil),                              // 179: google.rpc.Status
+	(*latlng.LatLng)(nil),                              // 180: google.type.LatLng
+	(*Context)(nil),                                    // 181: ondewo.nlu.Context
+	(*structpb.Struct)(nil),                            // 182: google.protobuf.Struct
+	(Intent_Message_Platform)(0),                       // 183: ondewo.nlu.Intent.Message.Platform
+	(*timestamppb.Timestamp)(nil),                      // 184: google.protobuf.Timestamp
+	(*LlmEvaluationFeedback)(nil),                      // 185: ondewo.nlu.LlmEvaluationFeedback
+	(CcaiServiceProvider)(0),                           // 186: ondewo.nlu.CcaiServiceProvider
+	(*Intent_Message)(nil),                             // 187: ondewo.nlu.Intent.Message
+	(*Intent)(nil),                                     // 188: ondewo.nlu.Intent
+	(*fieldmaskpb.FieldMask)(nil),                      // 189: google.protobuf.FieldMask
+	(*EntityType)(nil),                                 // 190: ondewo.nlu.EntityType
+	(*Comment)(nil),                                    // 191: ondewo.nlu.Comment
+	(*Intent_TrainingPhrase)(nil),                      // 192: ondewo.nlu.Intent.TrainingPhrase
+	(SortingMode)(0),                                   // 193: ondewo.nlu.SortingMode
+	(*emptypb.Empty)(nil),                              // 194: google.protobuf.Empty
 }
 var file_ondewo_nlu_session_proto_depIdxs = []int32{
-	26,  // 0: ondewo.nlu.DetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
-	28,  // 1: ondewo.nlu.DetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
-	60,  // 2: ondewo.nlu.DetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
-	172, // 3: ondewo.nlu.DetectIntentResponse.webhook_status:type_name -> google.rpc.Status
-	49,  // 4: ondewo.nlu.DetectIntentResponse.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	173, // 5: ondewo.nlu.QueryParameters.geo_location:type_name -> google.type.LatLng
-	174, // 6: ondewo.nlu.QueryParameters.contexts:type_name -> ondewo.nlu.Context
-	175, // 7: ondewo.nlu.QueryParameters.payload:type_name -> google.protobuf.Struct
-	176, // 8: ondewo.nlu.QueryParameters.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	27,  // 9: ondewo.nlu.QueryParameters.transcriptions:type_name -> ondewo.nlu.S2tTranscription
+	27,  // 0: ondewo.nlu.DetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
+	29,  // 1: ondewo.nlu.DetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
+	61,  // 2: ondewo.nlu.DetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
+	179, // 3: ondewo.nlu.DetectIntentResponse.webhook_status:type_name -> google.rpc.Status
+	50,  // 4: ondewo.nlu.DetectIntentResponse.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	180, // 5: ondewo.nlu.QueryParameters.geo_location:type_name -> google.type.LatLng
+	181, // 6: ondewo.nlu.QueryParameters.contexts:type_name -> ondewo.nlu.Context
+	182, // 7: ondewo.nlu.QueryParameters.payload:type_name -> google.protobuf.Struct
+	183, // 8: ondewo.nlu.QueryParameters.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	28,  // 9: ondewo.nlu.QueryParameters.transcriptions:type_name -> ondewo.nlu.S2tTranscription
 	0,   // 10: ondewo.nlu.S2tTranscription.transcription_type:type_name -> ondewo.nlu.TranscriptionType
-	177, // 11: ondewo.nlu.S2tTranscription.created_at:type_name -> google.protobuf.Timestamp
-	177, // 12: ondewo.nlu.S2tTranscription.modified_at:type_name -> google.protobuf.Timestamp
-	77,  // 13: ondewo.nlu.QueryInput.audio_config:type_name -> ondewo.nlu.InputAudioConfig
-	78,  // 14: ondewo.nlu.QueryInput.text:type_name -> ondewo.nlu.TextInput
-	79,  // 15: ondewo.nlu.QueryInput.event:type_name -> ondewo.nlu.EventInput
-	157, // 16: ondewo.nlu.QueryInput.file_resources:type_name -> ondewo.nlu.FileResource
-	177, // 17: ondewo.nlu.LlmToolCallMetadata.start_time:type_name -> google.protobuf.Timestamp
-	177, // 18: ondewo.nlu.LlmToolCallMetadata.end_time:type_name -> google.protobuf.Timestamp
-	29,  // 19: ondewo.nlu.LlmToolCallMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	175, // 20: ondewo.nlu.LlmToolCallMetadata.arguments:type_name -> google.protobuf.Struct
-	175, // 21: ondewo.nlu.LlmToolCallMetadata.result:type_name -> google.protobuf.Struct
-	29,  // 22: ondewo.nlu.LlmThinkingMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	177, // 23: ondewo.nlu.LlmThinkingMetadata.start_time:type_name -> google.protobuf.Timestamp
-	177, // 24: ondewo.nlu.LlmThinkingMetadata.end_time:type_name -> google.protobuf.Timestamp
-	29,  // 25: ondewo.nlu.LlmTelemetry.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	30,  // 26: ondewo.nlu.LlmTelemetry.llm_tool_call_metadatas:type_name -> ondewo.nlu.LlmToolCallMetadata
-	31,  // 27: ondewo.nlu.LlmTelemetry.llm_thinking_metadata:type_name -> ondewo.nlu.LlmThinkingMetadata
-	177, // 28: ondewo.nlu.LlmTelemetry.start_time:type_name -> google.protobuf.Timestamp
-	177, // 29: ondewo.nlu.LlmTelemetry.end_time:type_name -> google.protobuf.Timestamp
-	175, // 30: ondewo.nlu.LlmTelemetry.metadata:type_name -> google.protobuf.Struct
-	175, // 31: ondewo.nlu.LlmTelemetry.inputs:type_name -> google.protobuf.Struct
-	175, // 32: ondewo.nlu.LlmTelemetry.outputs:type_name -> google.protobuf.Struct
-	178, // 33: ondewo.nlu.LlmTelemetry.llm_evaluation_feedbacks:type_name -> ondewo.nlu.LlmEvaluationFeedback
-	175, // 34: ondewo.nlu.LlmTelemetry.default_headers:type_name -> google.protobuf.Struct
-	175, // 35: ondewo.nlu.LlmTelemetry.default_query:type_name -> google.protobuf.Struct
-	175, // 36: ondewo.nlu.LlmTelemetry.openai_metadata:type_name -> google.protobuf.Struct
+	184, // 11: ondewo.nlu.S2tTranscription.created_at:type_name -> google.protobuf.Timestamp
+	184, // 12: ondewo.nlu.S2tTranscription.modified_at:type_name -> google.protobuf.Timestamp
+	78,  // 13: ondewo.nlu.QueryInput.audio_config:type_name -> ondewo.nlu.InputAudioConfig
+	79,  // 14: ondewo.nlu.QueryInput.text:type_name -> ondewo.nlu.TextInput
+	80,  // 15: ondewo.nlu.QueryInput.event:type_name -> ondewo.nlu.EventInput
+	158, // 16: ondewo.nlu.QueryInput.file_resources:type_name -> ondewo.nlu.FileResource
+	184, // 17: ondewo.nlu.LlmToolCallMetadata.start_time:type_name -> google.protobuf.Timestamp
+	184, // 18: ondewo.nlu.LlmToolCallMetadata.end_time:type_name -> google.protobuf.Timestamp
+	30,  // 19: ondewo.nlu.LlmToolCallMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	182, // 20: ondewo.nlu.LlmToolCallMetadata.arguments:type_name -> google.protobuf.Struct
+	182, // 21: ondewo.nlu.LlmToolCallMetadata.result:type_name -> google.protobuf.Struct
+	30,  // 22: ondewo.nlu.LlmThinkingMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	184, // 23: ondewo.nlu.LlmThinkingMetadata.start_time:type_name -> google.protobuf.Timestamp
+	184, // 24: ondewo.nlu.LlmThinkingMetadata.end_time:type_name -> google.protobuf.Timestamp
+	30,  // 25: ondewo.nlu.LlmTelemetry.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	31,  // 26: ondewo.nlu.LlmTelemetry.llm_tool_call_metadatas:type_name -> ondewo.nlu.LlmToolCallMetadata
+	32,  // 27: ondewo.nlu.LlmTelemetry.llm_thinking_metadata:type_name -> ondewo.nlu.LlmThinkingMetadata
+	184, // 28: ondewo.nlu.LlmTelemetry.start_time:type_name -> google.protobuf.Timestamp
+	184, // 29: ondewo.nlu.LlmTelemetry.end_time:type_name -> google.protobuf.Timestamp
+	182, // 30: ondewo.nlu.LlmTelemetry.metadata:type_name -> google.protobuf.Struct
+	182, // 31: ondewo.nlu.LlmTelemetry.inputs:type_name -> google.protobuf.Struct
+	182, // 32: ondewo.nlu.LlmTelemetry.outputs:type_name -> google.protobuf.Struct
+	185, // 33: ondewo.nlu.LlmTelemetry.llm_evaluation_feedbacks:type_name -> ondewo.nlu.LlmEvaluationFeedback
+	182, // 34: ondewo.nlu.LlmTelemetry.default_headers:type_name -> google.protobuf.Struct
+	182, // 35: ondewo.nlu.LlmTelemetry.default_query:type_name -> google.protobuf.Struct
+	182, // 36: ondewo.nlu.LlmTelemetry.openai_metadata:type_name -> google.protobuf.Struct
 	1,   // 37: ondewo.nlu.LlmTelemetry.reasoning_effort:type_name -> ondewo.nlu.ReasoningEffort
-	175, // 38: ondewo.nlu.LlmTelemetry.extra_headers:type_name -> google.protobuf.Struct
-	175, // 39: ondewo.nlu.LlmTelemetry.extra_query:type_name -> google.protobuf.Struct
-	175, // 40: ondewo.nlu.LlmTelemetry.extra_body:type_name -> google.protobuf.Struct
-	179, // 41: ondewo.nlu.LlmTelemetry.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	34,  // 42: ondewo.nlu.LlmTelemetry.llm_safety_assessment:type_name -> ondewo.nlu.LlmSafetyAssessment
-	36,  // 43: ondewo.nlu.LlmTelemetry.llm_retrieval_metadata:type_name -> ondewo.nlu.LlmRetrievalMetadata
+	182, // 38: ondewo.nlu.LlmTelemetry.extra_headers:type_name -> google.protobuf.Struct
+	182, // 39: ondewo.nlu.LlmTelemetry.extra_query:type_name -> google.protobuf.Struct
+	182, // 40: ondewo.nlu.LlmTelemetry.extra_body:type_name -> google.protobuf.Struct
+	186, // 41: ondewo.nlu.LlmTelemetry.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	35,  // 42: ondewo.nlu.LlmTelemetry.llm_safety_assessment:type_name -> ondewo.nlu.LlmSafetyAssessment
+	37,  // 43: ondewo.nlu.LlmTelemetry.llm_retrieval_metadata:type_name -> ondewo.nlu.LlmRetrievalMetadata
 	2,   // 44: ondewo.nlu.LlmSafetyFinding.location:type_name -> ondewo.nlu.LlmSafetyLocation
-	33,  // 45: ondewo.nlu.LlmSafetyAssessment.findings:type_name -> ondewo.nlu.LlmSafetyFinding
-	35,  // 46: ondewo.nlu.LlmRetrievalMetadata.chunks:type_name -> ondewo.nlu.LlmRetrievedChunk
-	29,  // 47: ondewo.nlu.LlmModelUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	38,  // 48: ondewo.nlu.LlmModelUsage.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
-	179, // 49: ondewo.nlu.LlmModelUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	29,  // 50: ondewo.nlu.LlmProviderUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	179, // 51: ondewo.nlu.LlmCcaiServiceUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	29,  // 52: ondewo.nlu.LlmCcaiServiceUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	29,  // 53: ondewo.nlu.LlmBaseUrlUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	29,  // 54: ondewo.nlu.LlmAgentUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	29,  // 55: ondewo.nlu.LlmToolUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	175, // 56: ondewo.nlu.LlmToolUsage.arguments:type_name -> google.protobuf.Struct
-	45,  // 57: ondewo.nlu.LlmErrorStats.errors_by_class:type_name -> ondewo.nlu.LlmErrorStat
+	34,  // 45: ondewo.nlu.LlmSafetyAssessment.findings:type_name -> ondewo.nlu.LlmSafetyFinding
+	36,  // 46: ondewo.nlu.LlmRetrievalMetadata.chunks:type_name -> ondewo.nlu.LlmRetrievedChunk
+	30,  // 47: ondewo.nlu.LlmModelUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	39,  // 48: ondewo.nlu.LlmModelUsage.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
+	186, // 49: ondewo.nlu.LlmModelUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	30,  // 50: ondewo.nlu.LlmProviderUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	186, // 51: ondewo.nlu.LlmCcaiServiceUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	30,  // 52: ondewo.nlu.LlmCcaiServiceUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	30,  // 53: ondewo.nlu.LlmBaseUrlUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	30,  // 54: ondewo.nlu.LlmAgentUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	30,  // 55: ondewo.nlu.LlmToolUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	182, // 56: ondewo.nlu.LlmToolUsage.arguments:type_name -> google.protobuf.Struct
+	46,  // 57: ondewo.nlu.LlmErrorStats.errors_by_class:type_name -> ondewo.nlu.LlmErrorStat
 	1,   // 58: ondewo.nlu.LlmReasoningEffortStat.reasoning_effort:type_name -> ondewo.nlu.ReasoningEffort
-	29,  // 59: ondewo.nlu.LlmReasoningEffortStat.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	29,  // 60: ondewo.nlu.LlmTelemetryReport.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	32,  // 61: ondewo.nlu.LlmTelemetryReport.llm_telemetries:type_name -> ondewo.nlu.LlmTelemetry
-	39,  // 62: ondewo.nlu.LlmTelemetryReport.models_used:type_name -> ondewo.nlu.LlmModelUsage
-	40,  // 63: ondewo.nlu.LlmTelemetryReport.providers_used:type_name -> ondewo.nlu.LlmProviderUsage
-	41,  // 64: ondewo.nlu.LlmTelemetryReport.ccai_services_used:type_name -> ondewo.nlu.LlmCcaiServiceUsage
-	43,  // 65: ondewo.nlu.LlmTelemetryReport.agents_used:type_name -> ondewo.nlu.LlmAgentUsage
-	44,  // 66: ondewo.nlu.LlmTelemetryReport.tools_used:type_name -> ondewo.nlu.LlmToolUsage
-	37,  // 67: ondewo.nlu.LlmTelemetryReport.latency_stats:type_name -> ondewo.nlu.LlmLatencyStats
-	38,  // 68: ondewo.nlu.LlmTelemetryReport.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
-	46,  // 69: ondewo.nlu.LlmTelemetryReport.error_stats:type_name -> ondewo.nlu.LlmErrorStats
-	47,  // 70: ondewo.nlu.LlmTelemetryReport.finish_reason_distribution:type_name -> ondewo.nlu.LlmFinishReasonStat
-	48,  // 71: ondewo.nlu.LlmTelemetryReport.reasoning_effort_distribution:type_name -> ondewo.nlu.LlmReasoningEffortStat
-	51,  // 72: ondewo.nlu.LlmTelemetryReport.safety_stats:type_name -> ondewo.nlu.LlmSafetyStats
-	42,  // 73: ondewo.nlu.LlmTelemetryReport.base_urls_used:type_name -> ondewo.nlu.LlmBaseUrlUsage
-	50,  // 74: ondewo.nlu.LlmSafetyStats.category_stats:type_name -> ondewo.nlu.LlmSafetyCategoryStat
-	177, // 75: ondewo.nlu.LlmCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
-	177, // 76: ondewo.nlu.LlmCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
-	29,  // 77: ondewo.nlu.LlmCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	175, // 78: ondewo.nlu.LlmToolCallStartedEvent.arguments:type_name -> google.protobuf.Struct
-	177, // 79: ondewo.nlu.LlmToolCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
-	177, // 80: ondewo.nlu.LlmToolCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
-	29,  // 81: ondewo.nlu.LlmToolCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	175, // 82: ondewo.nlu.LlmToolCallFinishedEvent.result:type_name -> google.protobuf.Struct
-	177, // 83: ondewo.nlu.LlmThinkingDeltaEvent.timestamp:type_name -> google.protobuf.Timestamp
-	29,  // 84: ondewo.nlu.LlmTokenUsageUpdateEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	3,   // 85: ondewo.nlu.LlmAgentNodeEvent.llm_agent_node_phase:type_name -> ondewo.nlu.LlmAgentNodePhase
-	177, // 86: ondewo.nlu.LlmAgentNodeEvent.timestamp:type_name -> google.protobuf.Timestamp
-	175, // 87: ondewo.nlu.QueryResult.parameters:type_name -> google.protobuf.Struct
-	180, // 88: ondewo.nlu.QueryResult.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
-	175, // 89: ondewo.nlu.QueryResult.webhook_payload:type_name -> google.protobuf.Struct
-	174, // 90: ondewo.nlu.QueryResult.output_contexts:type_name -> ondewo.nlu.Context
-	181, // 91: ondewo.nlu.QueryResult.intent:type_name -> ondewo.nlu.Intent
-	175, // 92: ondewo.nlu.QueryResult.diagnostic_info:type_name -> google.protobuf.Struct
-	157, // 93: ondewo.nlu.QueryResult.file_resources:type_name -> ondewo.nlu.FileResource
-	49,  // 94: ondewo.nlu.QueryResult.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	59,  // 95: ondewo.nlu.QueryResult.referenced_chunks:type_name -> ondewo.nlu.ReferencedChunk
-	26,  // 96: ondewo.nlu.StreamingDetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
-	28,  // 97: ondewo.nlu.StreamingDetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
-	63,  // 98: ondewo.nlu.StreamingDetectIntentRequest.turn_control:type_name -> ondewo.nlu.TurnControl
-	76,  // 99: ondewo.nlu.StreamingDetectIntentResponse.recognition_result:type_name -> ondewo.nlu.StreamingRecognitionResult
-	60,  // 100: ondewo.nlu.StreamingDetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
-	172, // 101: ondewo.nlu.StreamingDetectIntentResponse.webhook_status:type_name -> google.rpc.Status
-	52,  // 102: ondewo.nlu.StreamingDetectIntentResponse.llm_call_started:type_name -> ondewo.nlu.LlmCallStartedEvent
-	53,  // 103: ondewo.nlu.StreamingDetectIntentResponse.llm_call_finished:type_name -> ondewo.nlu.LlmCallFinishedEvent
-	54,  // 104: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_started:type_name -> ondewo.nlu.LlmToolCallStartedEvent
-	55,  // 105: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_finished:type_name -> ondewo.nlu.LlmToolCallFinishedEvent
-	56,  // 106: ondewo.nlu.StreamingDetectIntentResponse.llm_thinking_delta:type_name -> ondewo.nlu.LlmThinkingDeltaEvent
-	57,  // 107: ondewo.nlu.StreamingDetectIntentResponse.llm_token_usage_update:type_name -> ondewo.nlu.LlmTokenUsageUpdateEvent
-	58,  // 108: ondewo.nlu.StreamingDetectIntentResponse.llm_agent_node_event:type_name -> ondewo.nlu.LlmAgentNodeEvent
-	68,  // 109: ondewo.nlu.StreamingDetectIntentResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
-	64,  // 110: ondewo.nlu.TurnControl.cancel_turn:type_name -> ondewo.nlu.CancelTurn
-	66,  // 111: ondewo.nlu.TurnControl.heard_report:type_name -> ondewo.nlu.HeardReport
-	67,  // 112: ondewo.nlu.TurnControl.discard_draft:type_name -> ondewo.nlu.DiscardDraft
-	4,   // 113: ondewo.nlu.CancelTurn.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
-	177, // 114: ondewo.nlu.CancelTurn.decided_at:type_name -> google.protobuf.Timestamp
-	5,   // 115: ondewo.nlu.CancelTurn.background_work_policy:type_name -> ondewo.nlu.BackgroundWorkPolicy
-	176, // 116: ondewo.nlu.HeardMessage.platform:type_name -> ondewo.nlu.Intent.Message.Platform
-	4,   // 117: ondewo.nlu.HeardReport.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
-	65,  // 118: ondewo.nlu.HeardReport.heard_messages:type_name -> ondewo.nlu.HeardMessage
-	6,   // 119: ondewo.nlu.HeardReport.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
-	7,   // 120: ondewo.nlu.TurnControlAck.turn_control_ack_status:type_name -> ondewo.nlu.TurnControlAckStatus
-	63,  // 121: ondewo.nlu.InterruptTurnRequest.turn_control:type_name -> ondewo.nlu.TurnControl
-	68,  // 122: ondewo.nlu.InterruptTurnResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
-	8,   // 123: ondewo.nlu.WarmTransferIntroConfig.text_source:type_name -> ondewo.nlu.WarmTransferIntroTextSource
-	71,  // 124: ondewo.nlu.PrepareWarmTransferIntroRequest.config:type_name -> ondewo.nlu.WarmTransferIntroConfig
-	8,   // 125: ondewo.nlu.PrepareWarmTransferIntroResponse.text_source_used:type_name -> ondewo.nlu.WarmTransferIntroTextSource
-	9,   // 126: ondewo.nlu.WarmTransferIntroOutcome.decision:type_name -> ondewo.nlu.WarmTransferIntroDecision
-	10,  // 127: ondewo.nlu.WarmTransferIntroOutcome.decided_by:type_name -> ondewo.nlu.WarmTransferIntroDecidedBy
-	11,  // 128: ondewo.nlu.WarmTransferIntroOutcome.stage:type_name -> ondewo.nlu.WarmTransferIntroStage
-	21,  // 129: ondewo.nlu.StreamingRecognitionResult.message_type:type_name -> ondewo.nlu.StreamingRecognitionResult.MessageType
-	12,  // 130: ondewo.nlu.InputAudioConfig.audio_encoding:type_name -> ondewo.nlu.AudioEncoding
-	175, // 131: ondewo.nlu.EventInput.parameters:type_name -> google.protobuf.Struct
-	81,  // 132: ondewo.nlu.Session.session_steps:type_name -> ondewo.nlu.SessionStep
-	90,  // 133: ondewo.nlu.Session.session_info:type_name -> ondewo.nlu.SessionInfo
-	177, // 134: ondewo.nlu.Session.created_at:type_name -> google.protobuf.Timestamp
-	177, // 135: ondewo.nlu.Session.modified_at:type_name -> google.protobuf.Timestamp
-	24,  // 136: ondewo.nlu.SessionStep.detect_intent_request:type_name -> ondewo.nlu.DetectIntentRequest
-	25,  // 137: ondewo.nlu.SessionStep.detect_intent_response:type_name -> ondewo.nlu.DetectIntentResponse
-	174, // 138: ondewo.nlu.SessionStep.contexts:type_name -> ondewo.nlu.Context
-	177, // 139: ondewo.nlu.SessionStep.timestamp:type_name -> google.protobuf.Timestamp
-	177, // 140: ondewo.nlu.SessionStep.created_at:type_name -> google.protobuf.Timestamp
-	177, // 141: ondewo.nlu.SessionStep.modified_at:type_name -> google.protobuf.Timestamp
-	160, // 142: ondewo.nlu.SessionStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	49,  // 143: ondewo.nlu.SessionStep.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	82,  // 144: ondewo.nlu.SessionStep.interruption:type_name -> ondewo.nlu.SessionStepInterruption
-	13,  // 145: ondewo.nlu.SessionStepInterruption.phase:type_name -> ondewo.nlu.SessionStepInterruptionPhase
-	4,   // 146: ondewo.nlu.SessionStepInterruption.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
-	6,   // 147: ondewo.nlu.SessionStepInterruption.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
-	182, // 148: ondewo.nlu.GetSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	81,  // 149: ondewo.nlu.UpdateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
-	182, // 150: ondewo.nlu.UpdateSessionStepRequest.update_mask:type_name -> google.protobuf.FieldMask
-	182, // 151: ondewo.nlu.UpdateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	81,  // 152: ondewo.nlu.CreateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
-	182, // 153: ondewo.nlu.CreateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	22,  // 154: ondewo.nlu.ListSessionsRequest.session_view:type_name -> ondewo.nlu.Session.View
-	89,  // 155: ondewo.nlu.ListSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 156: ondewo.nlu.ListSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	14,  // 157: ondewo.nlu.ContextFilter.operator:type_name -> ondewo.nlu.ComparisonOperator
-	181, // 158: ondewo.nlu.SessionFilter.matched_intents:type_name -> ondewo.nlu.Intent
-	183, // 159: ondewo.nlu.SessionFilter.matched_entity_types:type_name -> ondewo.nlu.EntityType
-	174, // 160: ondewo.nlu.SessionFilter.input_contexts:type_name -> ondewo.nlu.Context
-	174, // 161: ondewo.nlu.SessionFilter.output_contexts:type_name -> ondewo.nlu.Context
-	176, // 162: ondewo.nlu.SessionFilter.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	181, // 163: ondewo.nlu.SessionInfo.matched_intents:type_name -> ondewo.nlu.Intent
-	183, // 164: ondewo.nlu.SessionInfo.matched_entity_types:type_name -> ondewo.nlu.EntityType
-	171, // 165: ondewo.nlu.SessionInfo.input_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
-	171, // 166: ondewo.nlu.SessionInfo.output_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
-	176, // 167: ondewo.nlu.SessionInfo.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	184, // 168: ondewo.nlu.SessionInfo.parent_comment:type_name -> ondewo.nlu.Comment
-	80,  // 169: ondewo.nlu.ListSessionsResponse.sessions:type_name -> ondewo.nlu.Session
-	22,  // 170: ondewo.nlu.GetSessionRequest.session_view:type_name -> ondewo.nlu.Session.View
-	182, // 171: ondewo.nlu.GetSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
-	174, // 172: ondewo.nlu.CreateSessionRequest.contexts:type_name -> ondewo.nlu.Context
-	96,  // 173: ondewo.nlu.CreateSessionReviewRequest.session_review:type_name -> ondewo.nlu.SessionReview
-	23,  // 174: ondewo.nlu.CreateSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	97,  // 175: ondewo.nlu.SessionReview.session_review_steps:type_name -> ondewo.nlu.SessionReviewStep
-	177, // 176: ondewo.nlu.SessionReview.created_at:type_name -> google.protobuf.Timestamp
-	177, // 177: ondewo.nlu.SessionReview.modified_at:type_name -> google.protobuf.Timestamp
-	185, // 178: ondewo.nlu.SessionReviewStep.annotated_usersays:type_name -> ondewo.nlu.Intent.TrainingPhrase
-	98,  // 179: ondewo.nlu.SessionReviewStep.detected_intents:type_name -> ondewo.nlu.DetectedIntent
-	174, // 180: ondewo.nlu.SessionReviewStep.contexts:type_name -> ondewo.nlu.Context
-	174, // 181: ondewo.nlu.SessionReviewStep.contexts_out:type_name -> ondewo.nlu.Context
-	176, // 182: ondewo.nlu.SessionReviewStep.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	177, // 183: ondewo.nlu.SessionReviewStep.timestamp:type_name -> google.protobuf.Timestamp
-	177, // 184: ondewo.nlu.SessionReviewStep.created_at:type_name -> google.protobuf.Timestamp
-	177, // 185: ondewo.nlu.SessionReviewStep.modified_at:type_name -> google.protobuf.Timestamp
-	160, // 186: ondewo.nlu.SessionReviewStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	181, // 187: ondewo.nlu.DetectedIntent.intent:type_name -> ondewo.nlu.Intent
-	180, // 188: ondewo.nlu.DetectedIntent.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
-	89,  // 189: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 190: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 191: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 192: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 193: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 194: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 195: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 196: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 197: ondewo.nlu.ListUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 198: ondewo.nlu.ListUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 199: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 200: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 201: ondewo.nlu.ListTagsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 202: ondewo.nlu.ListTagsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 203: ondewo.nlu.ListInputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 204: ondewo.nlu.ListInputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 205: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 206: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 207: ondewo.nlu.ListPlatformsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 208: ondewo.nlu.ListPlatformsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 209: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 210: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 211: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	89,  // 212: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	89,  // 213: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 214: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	184, // 215: ondewo.nlu.AddSessionCommentRequest.comment:type_name -> ondewo.nlu.Comment
-	184, // 216: ondewo.nlu.UpdateSessionCommentsRequest.comment:type_name -> ondewo.nlu.Comment
-	182, // 217: ondewo.nlu.ListSessionCommentsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 218: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 219: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	184, // 220: ondewo.nlu.ListSessionCommentsResponse.comment:type_name -> ondewo.nlu.Comment
-	15,  // 221: ondewo.nlu.SessionFeedback.rating:type_name -> ondewo.nlu.FeedbackRating
-	16,  // 222: ondewo.nlu.SessionFeedback.author_type:type_name -> ondewo.nlu.FeedbackAuthorType
-	175, // 223: ondewo.nlu.SessionFeedback.raw:type_name -> google.protobuf.Struct
-	177, // 224: ondewo.nlu.SessionFeedback.created_at:type_name -> google.protobuf.Timestamp
-	177, // 225: ondewo.nlu.SessionFeedback.modified_at:type_name -> google.protobuf.Timestamp
-	136, // 226: ondewo.nlu.AddSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	136, // 227: ondewo.nlu.AddSessionStepFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	182, // 228: ondewo.nlu.GetSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
-	136, // 229: ondewo.nlu.UpdateSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	182, // 230: ondewo.nlu.UpdateSessionFeedbackRequest.update_mask:type_name -> google.protobuf.FieldMask
-	182, // 231: ondewo.nlu.ListSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
-	89,  // 232: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 233: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	145, // 234: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	136, // 235: ondewo.nlu.ListSessionFeedbackResponse.feedback:type_name -> ondewo.nlu.SessionFeedback
-	15,  // 236: ondewo.nlu.FeedbackFilter.ratings:type_name -> ondewo.nlu.FeedbackRating
-	16,  // 237: ondewo.nlu.FeedbackFilter.author_types:type_name -> ondewo.nlu.FeedbackAuthorType
-	177, // 238: ondewo.nlu.FeedbackFilter.earliest:type_name -> google.protobuf.Timestamp
-	177, // 239: ondewo.nlu.FeedbackFilter.latest:type_name -> google.protobuf.Timestamp
-	17,  // 240: ondewo.nlu.FeedbackFilter.scope:type_name -> ondewo.nlu.FeedbackScope
-	146, // 241: ondewo.nlu.FeedbackStatistics.by_language:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	146, // 242: ondewo.nlu.FeedbackStatistics.by_intent:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	146, // 243: ondewo.nlu.FeedbackStatistics.by_author_type:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	146, // 244: ondewo.nlu.FeedbackStatistics.by_origin:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	146, // 245: ondewo.nlu.FeedbackStatistics.by_criterion:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	89,  // 246: ondewo.nlu.GetFeedbackStatisticsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 247: ondewo.nlu.GetFeedbackStatisticsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	145, // 248: ondewo.nlu.GetFeedbackStatisticsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	147, // 249: ondewo.nlu.GetFeedbackStatisticsResponse.statistics:type_name -> ondewo.nlu.FeedbackStatistics
-	177, // 250: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_start:type_name -> google.protobuf.Timestamp
-	177, // 251: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_end:type_name -> google.protobuf.Timestamp
-	89,  // 252: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	182, // 253: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	145, // 254: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	18,  // 255: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.granularity:type_name -> ondewo.nlu.FeedbackTimeGranularity
-	177, // 256: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.start:type_name -> google.protobuf.Timestamp
-	177, // 257: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.end:type_name -> google.protobuf.Timestamp
-	150, // 258: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse.buckets:type_name -> ondewo.nlu.FeedbackTimeSeriesBucket
-	23,  // 259: ondewo.nlu.ListSessionReviewsRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	96,  // 260: ondewo.nlu.ListSessionReviewsResponse.session_reviews:type_name -> ondewo.nlu.SessionReview
-	23,  // 261: ondewo.nlu.GetSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	182, // 262: ondewo.nlu.GetSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
-	23,  // 263: ondewo.nlu.GetLatestSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	182, // 264: ondewo.nlu.GetLatestSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
-	158, // 265: ondewo.nlu.FileResource.document_file_resource:type_name -> ondewo.nlu.DocumentFileResource
-	160, // 266: ondewo.nlu.FileResource.audio_file_resource:type_name -> ondewo.nlu.AudioFileResource
-	159, // 267: ondewo.nlu.FileResource.image_file_resource:type_name -> ondewo.nlu.ImageFileResource
-	161, // 268: ondewo.nlu.FileResource.video_file_resource:type_name -> ondewo.nlu.VideoFileResource
-	177, // 269: ondewo.nlu.DocumentFileResource.created_at:type_name -> google.protobuf.Timestamp
-	177, // 270: ondewo.nlu.DocumentFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	177, // 271: ondewo.nlu.ImageFileResource.created_at:type_name -> google.protobuf.Timestamp
-	177, // 272: ondewo.nlu.ImageFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	20,  // 273: ondewo.nlu.AudioFileResource.audio_file_resource_type:type_name -> ondewo.nlu.AudioFileResourceType
-	27,  // 274: ondewo.nlu.AudioFileResource.transcriptions:type_name -> ondewo.nlu.S2tTranscription
-	177, // 275: ondewo.nlu.AudioFileResource.created_at:type_name -> google.protobuf.Timestamp
-	177, // 276: ondewo.nlu.AudioFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	177, // 277: ondewo.nlu.VideoFileResource.created_at:type_name -> google.protobuf.Timestamp
-	177, // 278: ondewo.nlu.VideoFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	19,  // 279: ondewo.nlu.GetAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	186, // 280: ondewo.nlu.GetAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
-	182, // 281: ondewo.nlu.GetAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	160, // 282: ondewo.nlu.GetAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
-	160, // 283: ondewo.nlu.AddAudioFilesRequest.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	160, // 284: ondewo.nlu.AddAudioFilesResponse.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	19,  // 285: ondewo.nlu.ListAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	186, // 286: ondewo.nlu.ListAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
-	182, // 287: ondewo.nlu.ListAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	160, // 288: ondewo.nlu.ListAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
-	19,  // 289: ondewo.nlu.GetAudioFileOfSessionRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	182, // 290: ondewo.nlu.GetAudioFileOfSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
-	174, // 291: ondewo.nlu.SessionInfo.ContextSteps.contexts:type_name -> ondewo.nlu.Context
-	24,  // 292: ondewo.nlu.Sessions.DetectIntent:input_type -> ondewo.nlu.DetectIntentRequest
-	61,  // 293: ondewo.nlu.Sessions.StreamingDetectIntent:input_type -> ondewo.nlu.StreamingDetectIntentRequest
-	69,  // 294: ondewo.nlu.Sessions.InterruptTurn:input_type -> ondewo.nlu.InterruptTurnRequest
-	72,  // 295: ondewo.nlu.Sessions.PrepareWarmTransferIntro:input_type -> ondewo.nlu.PrepareWarmTransferIntroRequest
-	74,  // 296: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:input_type -> ondewo.nlu.GetWarmTransferIntroOutcomeRequest
-	87,  // 297: ondewo.nlu.Sessions.ListSessions:input_type -> ondewo.nlu.ListSessionsRequest
-	92,  // 298: ondewo.nlu.Sessions.GetSession:input_type -> ondewo.nlu.GetSessionRequest
-	93,  // 299: ondewo.nlu.Sessions.CreateSession:input_type -> ondewo.nlu.CreateSessionRequest
-	86,  // 300: ondewo.nlu.Sessions.CreateSessionStep:input_type -> ondewo.nlu.CreateSessionStepRequest
-	83,  // 301: ondewo.nlu.Sessions.GetSessionStep:input_type -> ondewo.nlu.GetSessionStepRequest
-	84,  // 302: ondewo.nlu.Sessions.UpdateSessionStep:input_type -> ondewo.nlu.UpdateSessionStepRequest
-	85,  // 303: ondewo.nlu.Sessions.DeleteSessionStep:input_type -> ondewo.nlu.DeleteSessionStepRequest
-	94,  // 304: ondewo.nlu.Sessions.DeleteSession:input_type -> ondewo.nlu.DeleteSessionRequest
-	99,  // 305: ondewo.nlu.Sessions.ListSessionLabels:input_type -> ondewo.nlu.ListSessionLabelsRequest
-	100, // 306: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:input_type -> ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
-	102, // 307: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:input_type -> ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
-	104, // 308: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:input_type -> ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
-	106, // 309: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:input_type -> ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
-	108, // 310: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:input_type -> ondewo.nlu.ListUserIdsOfAllSessionsRequest
-	110, // 311: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:input_type -> ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
-	112, // 312: ondewo.nlu.Sessions.ListTagsOfAllSessions:input_type -> ondewo.nlu.ListTagsOfAllSessionsRequest
-	114, // 313: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:input_type -> ondewo.nlu.ListInputContextsOfAllSessionsRequest
-	116, // 314: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:input_type -> ondewo.nlu.ListOutputContextsOfAllSessionsRequest
-	118, // 315: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:input_type -> ondewo.nlu.ListPlatformsOfAllSessionsRequest
-	120, // 316: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:input_type -> ondewo.nlu.ListAccountIdsOfAllSessionsRequest
-	122, // 317: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:input_type -> ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
-	124, // 318: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:input_type -> ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
-	126, // 319: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:input_type -> ondewo.nlu.ListOriginIdsOfAllSessionsRequest
-	128, // 320: ondewo.nlu.Sessions.AddSessionLabels:input_type -> ondewo.nlu.AddSessionLabelsRequest
-	129, // 321: ondewo.nlu.Sessions.DeleteSessionLabels:input_type -> ondewo.nlu.DeleteSessionLabelsRequest
-	130, // 322: ondewo.nlu.Sessions.AddSessionComment:input_type -> ondewo.nlu.AddSessionCommentRequest
-	131, // 323: ondewo.nlu.Sessions.DeleteSessionComments:input_type -> ondewo.nlu.DeleteSessionCommentsRequest
-	132, // 324: ondewo.nlu.Sessions.UpdateSessionComments:input_type -> ondewo.nlu.UpdateSessionCommentsRequest
-	133, // 325: ondewo.nlu.Sessions.ListSessionComments:input_type -> ondewo.nlu.ListSessionCommentsRequest
-	134, // 326: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:input_type -> ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
-	137, // 327: ondewo.nlu.Sessions.AddSessionFeedback:input_type -> ondewo.nlu.AddSessionFeedbackRequest
-	138, // 328: ondewo.nlu.Sessions.AddSessionStepFeedback:input_type -> ondewo.nlu.AddSessionStepFeedbackRequest
-	139, // 329: ondewo.nlu.Sessions.GetSessionFeedback:input_type -> ondewo.nlu.GetSessionFeedbackRequest
-	140, // 330: ondewo.nlu.Sessions.UpdateSessionFeedback:input_type -> ondewo.nlu.UpdateSessionFeedbackRequest
-	141, // 331: ondewo.nlu.Sessions.DeleteSessionFeedback:input_type -> ondewo.nlu.DeleteSessionFeedbackRequest
-	142, // 332: ondewo.nlu.Sessions.ListSessionFeedback:input_type -> ondewo.nlu.ListSessionFeedbackRequest
-	143, // 333: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:input_type -> ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
-	148, // 334: ondewo.nlu.Sessions.GetFeedbackStatistics:input_type -> ondewo.nlu.GetFeedbackStatisticsRequest
-	151, // 335: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:input_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
-	153, // 336: ondewo.nlu.Sessions.ListSessionReviews:input_type -> ondewo.nlu.ListSessionReviewsRequest
-	155, // 337: ondewo.nlu.Sessions.GetSessionReview:input_type -> ondewo.nlu.GetSessionReviewRequest
-	156, // 338: ondewo.nlu.Sessions.GetLatestSessionReview:input_type -> ondewo.nlu.GetLatestSessionReviewRequest
-	95,  // 339: ondewo.nlu.Sessions.CreateSessionReview:input_type -> ondewo.nlu.CreateSessionReviewRequest
-	162, // 340: ondewo.nlu.Sessions.GetAudioFiles:input_type -> ondewo.nlu.GetAudioFilesRequest
-	164, // 341: ondewo.nlu.Sessions.AddAudioFiles:input_type -> ondewo.nlu.AddAudioFilesRequest
-	166, // 342: ondewo.nlu.Sessions.DeleteAudioFiles:input_type -> ondewo.nlu.DeleteAudioFilesRequest
-	170, // 343: ondewo.nlu.Sessions.GetAudioFileOfSession:input_type -> ondewo.nlu.GetAudioFileOfSessionRequest
-	168, // 344: ondewo.nlu.Sessions.ListAudioFiles:input_type -> ondewo.nlu.ListAudioFilesRequest
-	25,  // 345: ondewo.nlu.Sessions.DetectIntent:output_type -> ondewo.nlu.DetectIntentResponse
-	62,  // 346: ondewo.nlu.Sessions.StreamingDetectIntent:output_type -> ondewo.nlu.StreamingDetectIntentResponse
-	70,  // 347: ondewo.nlu.Sessions.InterruptTurn:output_type -> ondewo.nlu.InterruptTurnResponse
-	73,  // 348: ondewo.nlu.Sessions.PrepareWarmTransferIntro:output_type -> ondewo.nlu.PrepareWarmTransferIntroResponse
-	75,  // 349: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:output_type -> ondewo.nlu.WarmTransferIntroOutcome
-	91,  // 350: ondewo.nlu.Sessions.ListSessions:output_type -> ondewo.nlu.ListSessionsResponse
-	80,  // 351: ondewo.nlu.Sessions.GetSession:output_type -> ondewo.nlu.Session
-	80,  // 352: ondewo.nlu.Sessions.CreateSession:output_type -> ondewo.nlu.Session
-	81,  // 353: ondewo.nlu.Sessions.CreateSessionStep:output_type -> ondewo.nlu.SessionStep
-	81,  // 354: ondewo.nlu.Sessions.GetSessionStep:output_type -> ondewo.nlu.SessionStep
-	81,  // 355: ondewo.nlu.Sessions.UpdateSessionStep:output_type -> ondewo.nlu.SessionStep
-	187, // 356: ondewo.nlu.Sessions.DeleteSessionStep:output_type -> google.protobuf.Empty
-	187, // 357: ondewo.nlu.Sessions.DeleteSession:output_type -> google.protobuf.Empty
-	101, // 358: ondewo.nlu.Sessions.ListSessionLabels:output_type -> ondewo.nlu.ListSessionLabelsResponse
-	101, // 359: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:output_type -> ondewo.nlu.ListSessionLabelsResponse
-	103, // 360: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:output_type -> ondewo.nlu.ListLanguageCodesResponse
-	105, // 361: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:output_type -> ondewo.nlu.ListMatchedIntentsResponse
-	107, // 362: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:output_type -> ondewo.nlu.ListMatchedEntityTypesResponse
-	109, // 363: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:output_type -> ondewo.nlu.ListUserIdsResponse
-	111, // 364: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:output_type -> ondewo.nlu.ListIdentifiedUserIdsResponse
-	113, // 365: ondewo.nlu.Sessions.ListTagsOfAllSessions:output_type -> ondewo.nlu.ListTagsResponse
-	115, // 366: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:output_type -> ondewo.nlu.ListInputContextsResponse
-	117, // 367: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:output_type -> ondewo.nlu.ListOutputContextsResponse
-	119, // 368: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:output_type -> ondewo.nlu.ListPlatformsResponse
-	121, // 369: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:output_type -> ondewo.nlu.ListAccountIdsResponse
-	123, // 370: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:output_type -> ondewo.nlu.ListPropertyIdsResponse
-	125, // 371: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:output_type -> ondewo.nlu.ListDatastreamIdsResponse
-	127, // 372: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:output_type -> ondewo.nlu.ListOriginIdsResponse
-	80,  // 373: ondewo.nlu.Sessions.AddSessionLabels:output_type -> ondewo.nlu.Session
-	80,  // 374: ondewo.nlu.Sessions.DeleteSessionLabels:output_type -> ondewo.nlu.Session
-	184, // 375: ondewo.nlu.Sessions.AddSessionComment:output_type -> ondewo.nlu.Comment
-	80,  // 376: ondewo.nlu.Sessions.DeleteSessionComments:output_type -> ondewo.nlu.Session
-	80,  // 377: ondewo.nlu.Sessions.UpdateSessionComments:output_type -> ondewo.nlu.Session
-	135, // 378: ondewo.nlu.Sessions.ListSessionComments:output_type -> ondewo.nlu.ListSessionCommentsResponse
-	135, // 379: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:output_type -> ondewo.nlu.ListSessionCommentsResponse
-	136, // 380: ondewo.nlu.Sessions.AddSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	136, // 381: ondewo.nlu.Sessions.AddSessionStepFeedback:output_type -> ondewo.nlu.SessionFeedback
-	136, // 382: ondewo.nlu.Sessions.GetSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	136, // 383: ondewo.nlu.Sessions.UpdateSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	187, // 384: ondewo.nlu.Sessions.DeleteSessionFeedback:output_type -> google.protobuf.Empty
-	144, // 385: ondewo.nlu.Sessions.ListSessionFeedback:output_type -> ondewo.nlu.ListSessionFeedbackResponse
-	144, // 386: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:output_type -> ondewo.nlu.ListSessionFeedbackResponse
-	149, // 387: ondewo.nlu.Sessions.GetFeedbackStatistics:output_type -> ondewo.nlu.GetFeedbackStatisticsResponse
-	152, // 388: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:output_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
-	154, // 389: ondewo.nlu.Sessions.ListSessionReviews:output_type -> ondewo.nlu.ListSessionReviewsResponse
-	96,  // 390: ondewo.nlu.Sessions.GetSessionReview:output_type -> ondewo.nlu.SessionReview
-	96,  // 391: ondewo.nlu.Sessions.GetLatestSessionReview:output_type -> ondewo.nlu.SessionReview
-	96,  // 392: ondewo.nlu.Sessions.CreateSessionReview:output_type -> ondewo.nlu.SessionReview
-	163, // 393: ondewo.nlu.Sessions.GetAudioFiles:output_type -> ondewo.nlu.GetAudioFilesResponse
-	165, // 394: ondewo.nlu.Sessions.AddAudioFiles:output_type -> ondewo.nlu.AddAudioFilesResponse
-	167, // 395: ondewo.nlu.Sessions.DeleteAudioFiles:output_type -> ondewo.nlu.DeleteAudioFilesResponse
-	160, // 396: ondewo.nlu.Sessions.GetAudioFileOfSession:output_type -> ondewo.nlu.AudioFileResource
-	169, // 397: ondewo.nlu.Sessions.ListAudioFiles:output_type -> ondewo.nlu.ListAudioFilesResponse
-	345, // [345:398] is the sub-list for method output_type
-	292, // [292:345] is the sub-list for method input_type
-	292, // [292:292] is the sub-list for extension type_name
-	292, // [292:292] is the sub-list for extension extendee
-	0,   // [0:292] is the sub-list for field type_name
+	30,  // 59: ondewo.nlu.LlmReasoningEffortStat.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	30,  // 60: ondewo.nlu.LlmTelemetryReport.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	33,  // 61: ondewo.nlu.LlmTelemetryReport.llm_telemetries:type_name -> ondewo.nlu.LlmTelemetry
+	40,  // 62: ondewo.nlu.LlmTelemetryReport.models_used:type_name -> ondewo.nlu.LlmModelUsage
+	41,  // 63: ondewo.nlu.LlmTelemetryReport.providers_used:type_name -> ondewo.nlu.LlmProviderUsage
+	42,  // 64: ondewo.nlu.LlmTelemetryReport.ccai_services_used:type_name -> ondewo.nlu.LlmCcaiServiceUsage
+	44,  // 65: ondewo.nlu.LlmTelemetryReport.agents_used:type_name -> ondewo.nlu.LlmAgentUsage
+	45,  // 66: ondewo.nlu.LlmTelemetryReport.tools_used:type_name -> ondewo.nlu.LlmToolUsage
+	38,  // 67: ondewo.nlu.LlmTelemetryReport.latency_stats:type_name -> ondewo.nlu.LlmLatencyStats
+	39,  // 68: ondewo.nlu.LlmTelemetryReport.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
+	47,  // 69: ondewo.nlu.LlmTelemetryReport.error_stats:type_name -> ondewo.nlu.LlmErrorStats
+	48,  // 70: ondewo.nlu.LlmTelemetryReport.finish_reason_distribution:type_name -> ondewo.nlu.LlmFinishReasonStat
+	49,  // 71: ondewo.nlu.LlmTelemetryReport.reasoning_effort_distribution:type_name -> ondewo.nlu.LlmReasoningEffortStat
+	52,  // 72: ondewo.nlu.LlmTelemetryReport.safety_stats:type_name -> ondewo.nlu.LlmSafetyStats
+	43,  // 73: ondewo.nlu.LlmTelemetryReport.base_urls_used:type_name -> ondewo.nlu.LlmBaseUrlUsage
+	59,  // 74: ondewo.nlu.LlmTelemetryReport.llm_agent_node_events:type_name -> ondewo.nlu.LlmAgentNodeEvent
+	51,  // 75: ondewo.nlu.LlmSafetyStats.category_stats:type_name -> ondewo.nlu.LlmSafetyCategoryStat
+	184, // 76: ondewo.nlu.LlmCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
+	184, // 77: ondewo.nlu.LlmCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
+	30,  // 78: ondewo.nlu.LlmCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	182, // 79: ondewo.nlu.LlmToolCallStartedEvent.arguments:type_name -> google.protobuf.Struct
+	184, // 80: ondewo.nlu.LlmToolCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
+	184, // 81: ondewo.nlu.LlmToolCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
+	30,  // 82: ondewo.nlu.LlmToolCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	182, // 83: ondewo.nlu.LlmToolCallFinishedEvent.result:type_name -> google.protobuf.Struct
+	184, // 84: ondewo.nlu.LlmThinkingDeltaEvent.timestamp:type_name -> google.protobuf.Timestamp
+	30,  // 85: ondewo.nlu.LlmTokenUsageUpdateEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	3,   // 86: ondewo.nlu.LlmAgentNodeEvent.llm_agent_node_phase:type_name -> ondewo.nlu.LlmAgentNodePhase
+	184, // 87: ondewo.nlu.LlmAgentNodeEvent.timestamp:type_name -> google.protobuf.Timestamp
+	182, // 88: ondewo.nlu.QueryResult.parameters:type_name -> google.protobuf.Struct
+	187, // 89: ondewo.nlu.QueryResult.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
+	182, // 90: ondewo.nlu.QueryResult.webhook_payload:type_name -> google.protobuf.Struct
+	181, // 91: ondewo.nlu.QueryResult.output_contexts:type_name -> ondewo.nlu.Context
+	188, // 92: ondewo.nlu.QueryResult.intent:type_name -> ondewo.nlu.Intent
+	182, // 93: ondewo.nlu.QueryResult.diagnostic_info:type_name -> google.protobuf.Struct
+	158, // 94: ondewo.nlu.QueryResult.file_resources:type_name -> ondewo.nlu.FileResource
+	50,  // 95: ondewo.nlu.QueryResult.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	60,  // 96: ondewo.nlu.QueryResult.referenced_chunks:type_name -> ondewo.nlu.ReferencedChunk
+	27,  // 97: ondewo.nlu.StreamingDetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
+	29,  // 98: ondewo.nlu.StreamingDetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
+	64,  // 99: ondewo.nlu.StreamingDetectIntentRequest.turn_control:type_name -> ondewo.nlu.TurnControl
+	77,  // 100: ondewo.nlu.StreamingDetectIntentResponse.recognition_result:type_name -> ondewo.nlu.StreamingRecognitionResult
+	61,  // 101: ondewo.nlu.StreamingDetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
+	179, // 102: ondewo.nlu.StreamingDetectIntentResponse.webhook_status:type_name -> google.rpc.Status
+	53,  // 103: ondewo.nlu.StreamingDetectIntentResponse.llm_call_started:type_name -> ondewo.nlu.LlmCallStartedEvent
+	54,  // 104: ondewo.nlu.StreamingDetectIntentResponse.llm_call_finished:type_name -> ondewo.nlu.LlmCallFinishedEvent
+	55,  // 105: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_started:type_name -> ondewo.nlu.LlmToolCallStartedEvent
+	56,  // 106: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_finished:type_name -> ondewo.nlu.LlmToolCallFinishedEvent
+	57,  // 107: ondewo.nlu.StreamingDetectIntentResponse.llm_thinking_delta:type_name -> ondewo.nlu.LlmThinkingDeltaEvent
+	58,  // 108: ondewo.nlu.StreamingDetectIntentResponse.llm_token_usage_update:type_name -> ondewo.nlu.LlmTokenUsageUpdateEvent
+	59,  // 109: ondewo.nlu.StreamingDetectIntentResponse.llm_agent_node_event:type_name -> ondewo.nlu.LlmAgentNodeEvent
+	69,  // 110: ondewo.nlu.StreamingDetectIntentResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
+	65,  // 111: ondewo.nlu.TurnControl.cancel_turn:type_name -> ondewo.nlu.CancelTurn
+	67,  // 112: ondewo.nlu.TurnControl.heard_report:type_name -> ondewo.nlu.HeardReport
+	68,  // 113: ondewo.nlu.TurnControl.discard_draft:type_name -> ondewo.nlu.DiscardDraft
+	4,   // 114: ondewo.nlu.CancelTurn.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
+	184, // 115: ondewo.nlu.CancelTurn.decided_at:type_name -> google.protobuf.Timestamp
+	5,   // 116: ondewo.nlu.CancelTurn.background_work_policy:type_name -> ondewo.nlu.BackgroundWorkPolicy
+	183, // 117: ondewo.nlu.HeardMessage.platform:type_name -> ondewo.nlu.Intent.Message.Platform
+	4,   // 118: ondewo.nlu.HeardReport.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
+	66,  // 119: ondewo.nlu.HeardReport.heard_messages:type_name -> ondewo.nlu.HeardMessage
+	6,   // 120: ondewo.nlu.HeardReport.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
+	7,   // 121: ondewo.nlu.TurnControlAck.turn_control_ack_status:type_name -> ondewo.nlu.TurnControlAckStatus
+	64,  // 122: ondewo.nlu.InterruptTurnRequest.turn_control:type_name -> ondewo.nlu.TurnControl
+	69,  // 123: ondewo.nlu.InterruptTurnResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
+	8,   // 124: ondewo.nlu.WarmTransferIntroConfig.text_source:type_name -> ondewo.nlu.WarmTransferIntroTextSource
+	72,  // 125: ondewo.nlu.PrepareWarmTransferIntroRequest.config:type_name -> ondewo.nlu.WarmTransferIntroConfig
+	8,   // 126: ondewo.nlu.PrepareWarmTransferIntroResponse.text_source_used:type_name -> ondewo.nlu.WarmTransferIntroTextSource
+	9,   // 127: ondewo.nlu.WarmTransferIntroOutcome.decision:type_name -> ondewo.nlu.WarmTransferIntroDecision
+	10,  // 128: ondewo.nlu.WarmTransferIntroOutcome.decided_by:type_name -> ondewo.nlu.WarmTransferIntroDecidedBy
+	11,  // 129: ondewo.nlu.WarmTransferIntroOutcome.stage:type_name -> ondewo.nlu.WarmTransferIntroStage
+	22,  // 130: ondewo.nlu.StreamingRecognitionResult.message_type:type_name -> ondewo.nlu.StreamingRecognitionResult.MessageType
+	12,  // 131: ondewo.nlu.InputAudioConfig.audio_encoding:type_name -> ondewo.nlu.AudioEncoding
+	182, // 132: ondewo.nlu.EventInput.parameters:type_name -> google.protobuf.Struct
+	82,  // 133: ondewo.nlu.Session.session_steps:type_name -> ondewo.nlu.SessionStep
+	91,  // 134: ondewo.nlu.Session.session_info:type_name -> ondewo.nlu.SessionInfo
+	184, // 135: ondewo.nlu.Session.created_at:type_name -> google.protobuf.Timestamp
+	184, // 136: ondewo.nlu.Session.modified_at:type_name -> google.protobuf.Timestamp
+	25,  // 137: ondewo.nlu.SessionStep.detect_intent_request:type_name -> ondewo.nlu.DetectIntentRequest
+	26,  // 138: ondewo.nlu.SessionStep.detect_intent_response:type_name -> ondewo.nlu.DetectIntentResponse
+	181, // 139: ondewo.nlu.SessionStep.contexts:type_name -> ondewo.nlu.Context
+	184, // 140: ondewo.nlu.SessionStep.timestamp:type_name -> google.protobuf.Timestamp
+	184, // 141: ondewo.nlu.SessionStep.created_at:type_name -> google.protobuf.Timestamp
+	184, // 142: ondewo.nlu.SessionStep.modified_at:type_name -> google.protobuf.Timestamp
+	161, // 143: ondewo.nlu.SessionStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	50,  // 144: ondewo.nlu.SessionStep.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	83,  // 145: ondewo.nlu.SessionStep.interruption:type_name -> ondewo.nlu.SessionStepInterruption
+	13,  // 146: ondewo.nlu.SessionStepInterruption.phase:type_name -> ondewo.nlu.SessionStepInterruptionPhase
+	4,   // 147: ondewo.nlu.SessionStepInterruption.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
+	6,   // 148: ondewo.nlu.SessionStepInterruption.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
+	189, // 149: ondewo.nlu.GetSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	82,  // 150: ondewo.nlu.UpdateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
+	189, // 151: ondewo.nlu.UpdateSessionStepRequest.update_mask:type_name -> google.protobuf.FieldMask
+	189, // 152: ondewo.nlu.UpdateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	82,  // 153: ondewo.nlu.CreateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
+	189, // 154: ondewo.nlu.CreateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	23,  // 155: ondewo.nlu.ListSessionsRequest.session_view:type_name -> ondewo.nlu.Session.View
+	90,  // 156: ondewo.nlu.ListSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 157: ondewo.nlu.ListSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	14,  // 158: ondewo.nlu.ContextFilter.operator:type_name -> ondewo.nlu.ComparisonOperator
+	188, // 159: ondewo.nlu.SessionFilter.matched_intents:type_name -> ondewo.nlu.Intent
+	190, // 160: ondewo.nlu.SessionFilter.matched_entity_types:type_name -> ondewo.nlu.EntityType
+	181, // 161: ondewo.nlu.SessionFilter.input_contexts:type_name -> ondewo.nlu.Context
+	181, // 162: ondewo.nlu.SessionFilter.output_contexts:type_name -> ondewo.nlu.Context
+	183, // 163: ondewo.nlu.SessionFilter.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	188, // 164: ondewo.nlu.SessionInfo.matched_intents:type_name -> ondewo.nlu.Intent
+	190, // 165: ondewo.nlu.SessionInfo.matched_entity_types:type_name -> ondewo.nlu.EntityType
+	178, // 166: ondewo.nlu.SessionInfo.input_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
+	178, // 167: ondewo.nlu.SessionInfo.output_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
+	183, // 168: ondewo.nlu.SessionInfo.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	191, // 169: ondewo.nlu.SessionInfo.parent_comment:type_name -> ondewo.nlu.Comment
+	81,  // 170: ondewo.nlu.ListSessionsResponse.sessions:type_name -> ondewo.nlu.Session
+	23,  // 171: ondewo.nlu.GetSessionRequest.session_view:type_name -> ondewo.nlu.Session.View
+	189, // 172: ondewo.nlu.GetSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
+	181, // 173: ondewo.nlu.CreateSessionRequest.contexts:type_name -> ondewo.nlu.Context
+	97,  // 174: ondewo.nlu.CreateSessionReviewRequest.session_review:type_name -> ondewo.nlu.SessionReview
+	24,  // 175: ondewo.nlu.CreateSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	98,  // 176: ondewo.nlu.SessionReview.session_review_steps:type_name -> ondewo.nlu.SessionReviewStep
+	184, // 177: ondewo.nlu.SessionReview.created_at:type_name -> google.protobuf.Timestamp
+	184, // 178: ondewo.nlu.SessionReview.modified_at:type_name -> google.protobuf.Timestamp
+	192, // 179: ondewo.nlu.SessionReviewStep.annotated_usersays:type_name -> ondewo.nlu.Intent.TrainingPhrase
+	99,  // 180: ondewo.nlu.SessionReviewStep.detected_intents:type_name -> ondewo.nlu.DetectedIntent
+	181, // 181: ondewo.nlu.SessionReviewStep.contexts:type_name -> ondewo.nlu.Context
+	181, // 182: ondewo.nlu.SessionReviewStep.contexts_out:type_name -> ondewo.nlu.Context
+	183, // 183: ondewo.nlu.SessionReviewStep.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	184, // 184: ondewo.nlu.SessionReviewStep.timestamp:type_name -> google.protobuf.Timestamp
+	184, // 185: ondewo.nlu.SessionReviewStep.created_at:type_name -> google.protobuf.Timestamp
+	184, // 186: ondewo.nlu.SessionReviewStep.modified_at:type_name -> google.protobuf.Timestamp
+	161, // 187: ondewo.nlu.SessionReviewStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	188, // 188: ondewo.nlu.DetectedIntent.intent:type_name -> ondewo.nlu.Intent
+	187, // 189: ondewo.nlu.DetectedIntent.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
+	90,  // 190: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 191: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 192: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 193: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 194: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 195: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 196: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 197: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 198: ondewo.nlu.ListUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 199: ondewo.nlu.ListUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 200: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 201: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 202: ondewo.nlu.ListTagsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 203: ondewo.nlu.ListTagsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 204: ondewo.nlu.ListInputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 205: ondewo.nlu.ListInputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 206: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 207: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 208: ondewo.nlu.ListPlatformsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 209: ondewo.nlu.ListPlatformsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 210: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 211: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 212: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	90,  // 213: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	90,  // 214: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 215: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	191, // 216: ondewo.nlu.AddSessionCommentRequest.comment:type_name -> ondewo.nlu.Comment
+	191, // 217: ondewo.nlu.UpdateSessionCommentsRequest.comment:type_name -> ondewo.nlu.Comment
+	189, // 218: ondewo.nlu.ListSessionCommentsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 219: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 220: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	191, // 221: ondewo.nlu.ListSessionCommentsResponse.comment:type_name -> ondewo.nlu.Comment
+	15,  // 222: ondewo.nlu.SessionFeedback.rating:type_name -> ondewo.nlu.FeedbackRating
+	16,  // 223: ondewo.nlu.SessionFeedback.author_type:type_name -> ondewo.nlu.FeedbackAuthorType
+	182, // 224: ondewo.nlu.SessionFeedback.raw:type_name -> google.protobuf.Struct
+	184, // 225: ondewo.nlu.SessionFeedback.created_at:type_name -> google.protobuf.Timestamp
+	184, // 226: ondewo.nlu.SessionFeedback.modified_at:type_name -> google.protobuf.Timestamp
+	137, // 227: ondewo.nlu.AddSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	137, // 228: ondewo.nlu.AddSessionStepFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	189, // 229: ondewo.nlu.GetSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
+	137, // 230: ondewo.nlu.UpdateSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	189, // 231: ondewo.nlu.UpdateSessionFeedbackRequest.update_mask:type_name -> google.protobuf.FieldMask
+	189, // 232: ondewo.nlu.ListSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
+	90,  // 233: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 234: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	146, // 235: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	137, // 236: ondewo.nlu.ListSessionFeedbackResponse.feedback:type_name -> ondewo.nlu.SessionFeedback
+	15,  // 237: ondewo.nlu.FeedbackFilter.ratings:type_name -> ondewo.nlu.FeedbackRating
+	16,  // 238: ondewo.nlu.FeedbackFilter.author_types:type_name -> ondewo.nlu.FeedbackAuthorType
+	184, // 239: ondewo.nlu.FeedbackFilter.earliest:type_name -> google.protobuf.Timestamp
+	184, // 240: ondewo.nlu.FeedbackFilter.latest:type_name -> google.protobuf.Timestamp
+	17,  // 241: ondewo.nlu.FeedbackFilter.scope:type_name -> ondewo.nlu.FeedbackScope
+	147, // 242: ondewo.nlu.FeedbackStatistics.by_language:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	147, // 243: ondewo.nlu.FeedbackStatistics.by_intent:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	147, // 244: ondewo.nlu.FeedbackStatistics.by_author_type:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	147, // 245: ondewo.nlu.FeedbackStatistics.by_origin:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	147, // 246: ondewo.nlu.FeedbackStatistics.by_criterion:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	90,  // 247: ondewo.nlu.GetFeedbackStatisticsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 248: ondewo.nlu.GetFeedbackStatisticsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	146, // 249: ondewo.nlu.GetFeedbackStatisticsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	148, // 250: ondewo.nlu.GetFeedbackStatisticsResponse.statistics:type_name -> ondewo.nlu.FeedbackStatistics
+	184, // 251: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_start:type_name -> google.protobuf.Timestamp
+	184, // 252: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_end:type_name -> google.protobuf.Timestamp
+	90,  // 253: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	189, // 254: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	146, // 255: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	18,  // 256: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.granularity:type_name -> ondewo.nlu.FeedbackTimeGranularity
+	184, // 257: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.start:type_name -> google.protobuf.Timestamp
+	184, // 258: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.end:type_name -> google.protobuf.Timestamp
+	151, // 259: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse.buckets:type_name -> ondewo.nlu.FeedbackTimeSeriesBucket
+	24,  // 260: ondewo.nlu.ListSessionReviewsRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	97,  // 261: ondewo.nlu.ListSessionReviewsResponse.session_reviews:type_name -> ondewo.nlu.SessionReview
+	24,  // 262: ondewo.nlu.GetSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	189, // 263: ondewo.nlu.GetSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
+	24,  // 264: ondewo.nlu.GetLatestSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	189, // 265: ondewo.nlu.GetLatestSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
+	159, // 266: ondewo.nlu.FileResource.document_file_resource:type_name -> ondewo.nlu.DocumentFileResource
+	161, // 267: ondewo.nlu.FileResource.audio_file_resource:type_name -> ondewo.nlu.AudioFileResource
+	160, // 268: ondewo.nlu.FileResource.image_file_resource:type_name -> ondewo.nlu.ImageFileResource
+	162, // 269: ondewo.nlu.FileResource.video_file_resource:type_name -> ondewo.nlu.VideoFileResource
+	184, // 270: ondewo.nlu.DocumentFileResource.created_at:type_name -> google.protobuf.Timestamp
+	184, // 271: ondewo.nlu.DocumentFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	184, // 272: ondewo.nlu.ImageFileResource.created_at:type_name -> google.protobuf.Timestamp
+	184, // 273: ondewo.nlu.ImageFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	20,  // 274: ondewo.nlu.AudioFileResource.audio_file_resource_type:type_name -> ondewo.nlu.AudioFileResourceType
+	28,  // 275: ondewo.nlu.AudioFileResource.transcriptions:type_name -> ondewo.nlu.S2tTranscription
+	184, // 276: ondewo.nlu.AudioFileResource.created_at:type_name -> google.protobuf.Timestamp
+	184, // 277: ondewo.nlu.AudioFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	184, // 278: ondewo.nlu.VideoFileResource.created_at:type_name -> google.protobuf.Timestamp
+	184, // 279: ondewo.nlu.VideoFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	19,  // 280: ondewo.nlu.GetAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	193, // 281: ondewo.nlu.GetAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
+	189, // 282: ondewo.nlu.GetAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	161, // 283: ondewo.nlu.GetAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
+	161, // 284: ondewo.nlu.AddAudioFilesRequest.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	161, // 285: ondewo.nlu.AddAudioFilesResponse.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	19,  // 286: ondewo.nlu.ListAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	193, // 287: ondewo.nlu.ListAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
+	189, // 288: ondewo.nlu.ListAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	161, // 289: ondewo.nlu.ListAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
+	19,  // 290: ondewo.nlu.GetAudioFileOfSessionRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	189, // 291: ondewo.nlu.GetAudioFileOfSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
+	184, // 292: ondewo.nlu.LlmAgentTeamRun.llm_agent_team_run_start_time:type_name -> google.protobuf.Timestamp
+	21,  // 293: ondewo.nlu.LlmAgentTeamRun.llm_agent_team_run_status:type_name -> ondewo.nlu.LlmAgentTeamRunStatus
+	184, // 294: ondewo.nlu.LlmAgentTeamRun.created_at:type_name -> google.protobuf.Timestamp
+	21,  // 295: ondewo.nlu.LlmAgentTeamRunFilter.statuses:type_name -> ondewo.nlu.LlmAgentTeamRunStatus
+	184, // 296: ondewo.nlu.LlmAgentTeamRunFilter.earliest:type_name -> google.protobuf.Timestamp
+	184, // 297: ondewo.nlu.LlmAgentTeamRunFilter.latest:type_name -> google.protobuf.Timestamp
+	173, // 298: ondewo.nlu.ListLlmAgentTeamRunsRequest.llm_agent_team_run_filter:type_name -> ondewo.nlu.LlmAgentTeamRunFilter
+	189, // 299: ondewo.nlu.ListLlmAgentTeamRunsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	172, // 300: ondewo.nlu.ListLlmAgentTeamRunsResponse.llm_agent_team_runs:type_name -> ondewo.nlu.LlmAgentTeamRun
+	182, // 301: ondewo.nlu.LlmAgentTeamConfigSnapshot.llm_agent_team_config_snapshot_ccai_service_config:type_name -> google.protobuf.Struct
+	184, // 302: ondewo.nlu.LlmAgentTeamConfigSnapshot.created_at:type_name -> google.protobuf.Timestamp
+	181, // 303: ondewo.nlu.SessionInfo.ContextSteps.contexts:type_name -> ondewo.nlu.Context
+	25,  // 304: ondewo.nlu.Sessions.DetectIntent:input_type -> ondewo.nlu.DetectIntentRequest
+	62,  // 305: ondewo.nlu.Sessions.StreamingDetectIntent:input_type -> ondewo.nlu.StreamingDetectIntentRequest
+	70,  // 306: ondewo.nlu.Sessions.InterruptTurn:input_type -> ondewo.nlu.InterruptTurnRequest
+	73,  // 307: ondewo.nlu.Sessions.PrepareWarmTransferIntro:input_type -> ondewo.nlu.PrepareWarmTransferIntroRequest
+	75,  // 308: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:input_type -> ondewo.nlu.GetWarmTransferIntroOutcomeRequest
+	88,  // 309: ondewo.nlu.Sessions.ListSessions:input_type -> ondewo.nlu.ListSessionsRequest
+	93,  // 310: ondewo.nlu.Sessions.GetSession:input_type -> ondewo.nlu.GetSessionRequest
+	94,  // 311: ondewo.nlu.Sessions.CreateSession:input_type -> ondewo.nlu.CreateSessionRequest
+	87,  // 312: ondewo.nlu.Sessions.CreateSessionStep:input_type -> ondewo.nlu.CreateSessionStepRequest
+	84,  // 313: ondewo.nlu.Sessions.GetSessionStep:input_type -> ondewo.nlu.GetSessionStepRequest
+	85,  // 314: ondewo.nlu.Sessions.UpdateSessionStep:input_type -> ondewo.nlu.UpdateSessionStepRequest
+	86,  // 315: ondewo.nlu.Sessions.DeleteSessionStep:input_type -> ondewo.nlu.DeleteSessionStepRequest
+	95,  // 316: ondewo.nlu.Sessions.DeleteSession:input_type -> ondewo.nlu.DeleteSessionRequest
+	100, // 317: ondewo.nlu.Sessions.ListSessionLabels:input_type -> ondewo.nlu.ListSessionLabelsRequest
+	101, // 318: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:input_type -> ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
+	103, // 319: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:input_type -> ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
+	105, // 320: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:input_type -> ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
+	107, // 321: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:input_type -> ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
+	109, // 322: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:input_type -> ondewo.nlu.ListUserIdsOfAllSessionsRequest
+	111, // 323: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:input_type -> ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
+	113, // 324: ondewo.nlu.Sessions.ListTagsOfAllSessions:input_type -> ondewo.nlu.ListTagsOfAllSessionsRequest
+	115, // 325: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:input_type -> ondewo.nlu.ListInputContextsOfAllSessionsRequest
+	117, // 326: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:input_type -> ondewo.nlu.ListOutputContextsOfAllSessionsRequest
+	119, // 327: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:input_type -> ondewo.nlu.ListPlatformsOfAllSessionsRequest
+	121, // 328: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:input_type -> ondewo.nlu.ListAccountIdsOfAllSessionsRequest
+	123, // 329: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:input_type -> ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
+	125, // 330: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:input_type -> ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
+	127, // 331: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:input_type -> ondewo.nlu.ListOriginIdsOfAllSessionsRequest
+	129, // 332: ondewo.nlu.Sessions.AddSessionLabels:input_type -> ondewo.nlu.AddSessionLabelsRequest
+	130, // 333: ondewo.nlu.Sessions.DeleteSessionLabels:input_type -> ondewo.nlu.DeleteSessionLabelsRequest
+	131, // 334: ondewo.nlu.Sessions.AddSessionComment:input_type -> ondewo.nlu.AddSessionCommentRequest
+	132, // 335: ondewo.nlu.Sessions.DeleteSessionComments:input_type -> ondewo.nlu.DeleteSessionCommentsRequest
+	133, // 336: ondewo.nlu.Sessions.UpdateSessionComments:input_type -> ondewo.nlu.UpdateSessionCommentsRequest
+	134, // 337: ondewo.nlu.Sessions.ListSessionComments:input_type -> ondewo.nlu.ListSessionCommentsRequest
+	135, // 338: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:input_type -> ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
+	138, // 339: ondewo.nlu.Sessions.AddSessionFeedback:input_type -> ondewo.nlu.AddSessionFeedbackRequest
+	139, // 340: ondewo.nlu.Sessions.AddSessionStepFeedback:input_type -> ondewo.nlu.AddSessionStepFeedbackRequest
+	140, // 341: ondewo.nlu.Sessions.GetSessionFeedback:input_type -> ondewo.nlu.GetSessionFeedbackRequest
+	141, // 342: ondewo.nlu.Sessions.UpdateSessionFeedback:input_type -> ondewo.nlu.UpdateSessionFeedbackRequest
+	142, // 343: ondewo.nlu.Sessions.DeleteSessionFeedback:input_type -> ondewo.nlu.DeleteSessionFeedbackRequest
+	143, // 344: ondewo.nlu.Sessions.ListSessionFeedback:input_type -> ondewo.nlu.ListSessionFeedbackRequest
+	144, // 345: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:input_type -> ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
+	149, // 346: ondewo.nlu.Sessions.GetFeedbackStatistics:input_type -> ondewo.nlu.GetFeedbackStatisticsRequest
+	152, // 347: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:input_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
+	154, // 348: ondewo.nlu.Sessions.ListSessionReviews:input_type -> ondewo.nlu.ListSessionReviewsRequest
+	156, // 349: ondewo.nlu.Sessions.GetSessionReview:input_type -> ondewo.nlu.GetSessionReviewRequest
+	157, // 350: ondewo.nlu.Sessions.GetLatestSessionReview:input_type -> ondewo.nlu.GetLatestSessionReviewRequest
+	96,  // 351: ondewo.nlu.Sessions.CreateSessionReview:input_type -> ondewo.nlu.CreateSessionReviewRequest
+	163, // 352: ondewo.nlu.Sessions.GetAudioFiles:input_type -> ondewo.nlu.GetAudioFilesRequest
+	165, // 353: ondewo.nlu.Sessions.AddAudioFiles:input_type -> ondewo.nlu.AddAudioFilesRequest
+	167, // 354: ondewo.nlu.Sessions.DeleteAudioFiles:input_type -> ondewo.nlu.DeleteAudioFilesRequest
+	171, // 355: ondewo.nlu.Sessions.GetAudioFileOfSession:input_type -> ondewo.nlu.GetAudioFileOfSessionRequest
+	169, // 356: ondewo.nlu.Sessions.ListAudioFiles:input_type -> ondewo.nlu.ListAudioFilesRequest
+	174, // 357: ondewo.nlu.Sessions.ListLlmAgentTeamRuns:input_type -> ondewo.nlu.ListLlmAgentTeamRunsRequest
+	176, // 358: ondewo.nlu.Sessions.GetLlmAgentTeamConfigSnapshot:input_type -> ondewo.nlu.GetLlmAgentTeamConfigSnapshotRequest
+	26,  // 359: ondewo.nlu.Sessions.DetectIntent:output_type -> ondewo.nlu.DetectIntentResponse
+	63,  // 360: ondewo.nlu.Sessions.StreamingDetectIntent:output_type -> ondewo.nlu.StreamingDetectIntentResponse
+	71,  // 361: ondewo.nlu.Sessions.InterruptTurn:output_type -> ondewo.nlu.InterruptTurnResponse
+	74,  // 362: ondewo.nlu.Sessions.PrepareWarmTransferIntro:output_type -> ondewo.nlu.PrepareWarmTransferIntroResponse
+	76,  // 363: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:output_type -> ondewo.nlu.WarmTransferIntroOutcome
+	92,  // 364: ondewo.nlu.Sessions.ListSessions:output_type -> ondewo.nlu.ListSessionsResponse
+	81,  // 365: ondewo.nlu.Sessions.GetSession:output_type -> ondewo.nlu.Session
+	81,  // 366: ondewo.nlu.Sessions.CreateSession:output_type -> ondewo.nlu.Session
+	82,  // 367: ondewo.nlu.Sessions.CreateSessionStep:output_type -> ondewo.nlu.SessionStep
+	82,  // 368: ondewo.nlu.Sessions.GetSessionStep:output_type -> ondewo.nlu.SessionStep
+	82,  // 369: ondewo.nlu.Sessions.UpdateSessionStep:output_type -> ondewo.nlu.SessionStep
+	194, // 370: ondewo.nlu.Sessions.DeleteSessionStep:output_type -> google.protobuf.Empty
+	194, // 371: ondewo.nlu.Sessions.DeleteSession:output_type -> google.protobuf.Empty
+	102, // 372: ondewo.nlu.Sessions.ListSessionLabels:output_type -> ondewo.nlu.ListSessionLabelsResponse
+	102, // 373: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:output_type -> ondewo.nlu.ListSessionLabelsResponse
+	104, // 374: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:output_type -> ondewo.nlu.ListLanguageCodesResponse
+	106, // 375: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:output_type -> ondewo.nlu.ListMatchedIntentsResponse
+	108, // 376: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:output_type -> ondewo.nlu.ListMatchedEntityTypesResponse
+	110, // 377: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:output_type -> ondewo.nlu.ListUserIdsResponse
+	112, // 378: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:output_type -> ondewo.nlu.ListIdentifiedUserIdsResponse
+	114, // 379: ondewo.nlu.Sessions.ListTagsOfAllSessions:output_type -> ondewo.nlu.ListTagsResponse
+	116, // 380: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:output_type -> ondewo.nlu.ListInputContextsResponse
+	118, // 381: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:output_type -> ondewo.nlu.ListOutputContextsResponse
+	120, // 382: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:output_type -> ondewo.nlu.ListPlatformsResponse
+	122, // 383: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:output_type -> ondewo.nlu.ListAccountIdsResponse
+	124, // 384: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:output_type -> ondewo.nlu.ListPropertyIdsResponse
+	126, // 385: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:output_type -> ondewo.nlu.ListDatastreamIdsResponse
+	128, // 386: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:output_type -> ondewo.nlu.ListOriginIdsResponse
+	81,  // 387: ondewo.nlu.Sessions.AddSessionLabels:output_type -> ondewo.nlu.Session
+	81,  // 388: ondewo.nlu.Sessions.DeleteSessionLabels:output_type -> ondewo.nlu.Session
+	191, // 389: ondewo.nlu.Sessions.AddSessionComment:output_type -> ondewo.nlu.Comment
+	81,  // 390: ondewo.nlu.Sessions.DeleteSessionComments:output_type -> ondewo.nlu.Session
+	81,  // 391: ondewo.nlu.Sessions.UpdateSessionComments:output_type -> ondewo.nlu.Session
+	136, // 392: ondewo.nlu.Sessions.ListSessionComments:output_type -> ondewo.nlu.ListSessionCommentsResponse
+	136, // 393: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:output_type -> ondewo.nlu.ListSessionCommentsResponse
+	137, // 394: ondewo.nlu.Sessions.AddSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	137, // 395: ondewo.nlu.Sessions.AddSessionStepFeedback:output_type -> ondewo.nlu.SessionFeedback
+	137, // 396: ondewo.nlu.Sessions.GetSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	137, // 397: ondewo.nlu.Sessions.UpdateSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	194, // 398: ondewo.nlu.Sessions.DeleteSessionFeedback:output_type -> google.protobuf.Empty
+	145, // 399: ondewo.nlu.Sessions.ListSessionFeedback:output_type -> ondewo.nlu.ListSessionFeedbackResponse
+	145, // 400: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:output_type -> ondewo.nlu.ListSessionFeedbackResponse
+	150, // 401: ondewo.nlu.Sessions.GetFeedbackStatistics:output_type -> ondewo.nlu.GetFeedbackStatisticsResponse
+	153, // 402: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:output_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
+	155, // 403: ondewo.nlu.Sessions.ListSessionReviews:output_type -> ondewo.nlu.ListSessionReviewsResponse
+	97,  // 404: ondewo.nlu.Sessions.GetSessionReview:output_type -> ondewo.nlu.SessionReview
+	97,  // 405: ondewo.nlu.Sessions.GetLatestSessionReview:output_type -> ondewo.nlu.SessionReview
+	97,  // 406: ondewo.nlu.Sessions.CreateSessionReview:output_type -> ondewo.nlu.SessionReview
+	164, // 407: ondewo.nlu.Sessions.GetAudioFiles:output_type -> ondewo.nlu.GetAudioFilesResponse
+	166, // 408: ondewo.nlu.Sessions.AddAudioFiles:output_type -> ondewo.nlu.AddAudioFilesResponse
+	168, // 409: ondewo.nlu.Sessions.DeleteAudioFiles:output_type -> ondewo.nlu.DeleteAudioFilesResponse
+	161, // 410: ondewo.nlu.Sessions.GetAudioFileOfSession:output_type -> ondewo.nlu.AudioFileResource
+	170, // 411: ondewo.nlu.Sessions.ListAudioFiles:output_type -> ondewo.nlu.ListAudioFilesResponse
+	175, // 412: ondewo.nlu.Sessions.ListLlmAgentTeamRuns:output_type -> ondewo.nlu.ListLlmAgentTeamRunsResponse
+	177, // 413: ondewo.nlu.Sessions.GetLlmAgentTeamConfigSnapshot:output_type -> ondewo.nlu.LlmAgentTeamConfigSnapshot
+	359, // [359:414] is the sub-list for method output_type
+	304, // [304:359] is the sub-list for method input_type
+	304, // [304:304] is the sub-list for extension type_name
+	304, // [304:304] is the sub-list for extension extendee
+	0,   // [0:304] is the sub-list for field type_name
 }
 
 func init() { file_ondewo_nlu_session_proto_init() }
@@ -17277,8 +17945,8 @@ func file_ondewo_nlu_session_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ondewo_nlu_session_proto_rawDesc), len(file_ondewo_nlu_session_proto_rawDesc)),
-			NumEnums:      24,
-			NumMessages:   148,
+			NumEnums:      25,
+			NumMessages:   154,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

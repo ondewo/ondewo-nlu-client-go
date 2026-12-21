@@ -101,6 +101,8 @@ const (
 	Sessions_DeleteAudioFiles_FullMethodName                    = "/ondewo.nlu.Sessions/DeleteAudioFiles"
 	Sessions_GetAudioFileOfSession_FullMethodName               = "/ondewo.nlu.Sessions/GetAudioFileOfSession"
 	Sessions_ListAudioFiles_FullMethodName                      = "/ondewo.nlu.Sessions/ListAudioFiles"
+	Sessions_ListLlmAgentTeamRuns_FullMethodName                = "/ondewo.nlu.Sessions/ListLlmAgentTeamRuns"
+	Sessions_GetLlmAgentTeamConfigSnapshot_FullMethodName       = "/ondewo.nlu.Sessions/GetLlmAgentTeamConfigSnapshot"
 )
 
 // SessionsClient is the client API for Sessions service.
@@ -254,6 +256,12 @@ type SessionsClient interface {
 	// RPC to get a list audio files for a specific session.
 	// Retrieves a single audio file that combines all audio files associated with the specified session.
 	ListAudioFiles(ctx context.Context, in *ListAudioFilesRequest, opts ...grpc.CallOption) (*ListAudioFilesResponse, error)
+	// Lists the runs of LLM agent teams (AI Teams) of an agent, newest first, narrowed by an
+	// LlmAgentTeamRunFilter. One run is one turn of a session that an LLM agent team answered.
+	ListLlmAgentTeamRuns(ctx context.Context, in *ListLlmAgentTeamRunsRequest, opts ...grpc.CallOption) (*ListLlmAgentTeamRunsResponse, error)
+	// Returns the LLM agent team configuration a run was executed with, by the run's
+	// llm_agent_team_run_config_hash.
+	GetLlmAgentTeamConfigSnapshot(ctx context.Context, in *GetLlmAgentTeamConfigSnapshotRequest, opts ...grpc.CallOption) (*LlmAgentTeamConfigSnapshot, error)
 }
 
 type sessionsClient struct {
@@ -797,6 +805,26 @@ func (c *sessionsClient) ListAudioFiles(ctx context.Context, in *ListAudioFilesR
 	return out, nil
 }
 
+func (c *sessionsClient) ListLlmAgentTeamRuns(ctx context.Context, in *ListLlmAgentTeamRunsRequest, opts ...grpc.CallOption) (*ListLlmAgentTeamRunsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListLlmAgentTeamRunsResponse)
+	err := c.cc.Invoke(ctx, Sessions_ListLlmAgentTeamRuns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sessionsClient) GetLlmAgentTeamConfigSnapshot(ctx context.Context, in *GetLlmAgentTeamConfigSnapshotRequest, opts ...grpc.CallOption) (*LlmAgentTeamConfigSnapshot, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LlmAgentTeamConfigSnapshot)
+	err := c.cc.Invoke(ctx, Sessions_GetLlmAgentTeamConfigSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SessionsServer is the server API for Sessions service.
 // All implementations must embed UnimplementedSessionsServer
 // for forward compatibility.
@@ -948,6 +976,12 @@ type SessionsServer interface {
 	// RPC to get a list audio files for a specific session.
 	// Retrieves a single audio file that combines all audio files associated with the specified session.
 	ListAudioFiles(context.Context, *ListAudioFilesRequest) (*ListAudioFilesResponse, error)
+	// Lists the runs of LLM agent teams (AI Teams) of an agent, newest first, narrowed by an
+	// LlmAgentTeamRunFilter. One run is one turn of a session that an LLM agent team answered.
+	ListLlmAgentTeamRuns(context.Context, *ListLlmAgentTeamRunsRequest) (*ListLlmAgentTeamRunsResponse, error)
+	// Returns the LLM agent team configuration a run was executed with, by the run's
+	// llm_agent_team_run_config_hash.
+	GetLlmAgentTeamConfigSnapshot(context.Context, *GetLlmAgentTeamConfigSnapshotRequest) (*LlmAgentTeamConfigSnapshot, error)
 	mustEmbedUnimplementedSessionsServer()
 }
 
@@ -1116,6 +1150,12 @@ func (UnimplementedSessionsServer) GetAudioFileOfSession(context.Context, *GetAu
 }
 func (UnimplementedSessionsServer) ListAudioFiles(context.Context, *ListAudioFilesRequest) (*ListAudioFilesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAudioFiles not implemented")
+}
+func (UnimplementedSessionsServer) ListLlmAgentTeamRuns(context.Context, *ListLlmAgentTeamRunsRequest) (*ListLlmAgentTeamRunsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLlmAgentTeamRuns not implemented")
+}
+func (UnimplementedSessionsServer) GetLlmAgentTeamConfigSnapshot(context.Context, *GetLlmAgentTeamConfigSnapshotRequest) (*LlmAgentTeamConfigSnapshot, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetLlmAgentTeamConfigSnapshot not implemented")
 }
 func (UnimplementedSessionsServer) mustEmbedUnimplementedSessionsServer() {}
 func (UnimplementedSessionsServer) testEmbeddedByValue()                  {}
@@ -2081,6 +2121,42 @@ func _Sessions_ListAudioFiles_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Sessions_ListLlmAgentTeamRuns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListLlmAgentTeamRunsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionsServer).ListLlmAgentTeamRuns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sessions_ListLlmAgentTeamRuns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionsServer).ListLlmAgentTeamRuns(ctx, req.(*ListLlmAgentTeamRunsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Sessions_GetLlmAgentTeamConfigSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetLlmAgentTeamConfigSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SessionsServer).GetLlmAgentTeamConfigSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sessions_GetLlmAgentTeamConfigSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SessionsServer).GetLlmAgentTeamConfigSnapshot(ctx, req.(*GetLlmAgentTeamConfigSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Sessions_ServiceDesc is the grpc.ServiceDesc for Sessions service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2295,6 +2371,14 @@ var Sessions_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListAudioFiles",
 			Handler:    _Sessions_ListAudioFiles_Handler,
+		},
+		{
+			MethodName: "ListLlmAgentTeamRuns",
+			Handler:    _Sessions_ListLlmAgentTeamRuns_Handler,
+		},
+		{
+			MethodName: "GetLlmAgentTeamConfigSnapshot",
+			Handler:    _Sessions_GetLlmAgentTeamConfigSnapshot_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
